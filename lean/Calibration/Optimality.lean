@@ -18,7 +18,7 @@ variable {Θ Ω Y J : Type*} [TopologicalSpace Θ] [MeasurableSpace Ω] [Compact
 attribute [local instance] Divergence.probability
 
 omit [CompactSpace Θ] in
-/-- The inverse estimate for any target covered by the minimum-size bank. -/
+/-- The inverse estimate for any target covered by the measured bank. -/
 theorem holder {T : Θ → Y} {c : ℝ} {t : Fin (Bank.count (k+1) n) → ℝ}
     (h : Bank.Holds M c t T) :
     ∃ C : ℝ, 0 < C ∧ ∀ i j, dist (T i) (T j) ≤
@@ -48,7 +48,7 @@ theorem sharp (hfull : Full.Unrestricted M) (hnoise : Full.PositiveNoise M)
   letI : Nonempty Θ := ⟨θ⟩
   have hg : M.g ∈ Icc M.g M.G :=
     ⟨le_rfl,(M.gains θ 0).1.trans (M.gains θ 0).2⟩
-  let h := Paper.nodes (k+1)
+  let h := fun i : Fin (k+1) => (i.val : ℝ) + 1
   obtain ⟨z,_,⟨x,S,H,_,_,c,_,U,_,hS,hH,_,_,hc,_,hU,hrect⟩,_⟩ :=
     Corollary.sharpchi M hfull θ hpd hg h (positive_nodes _).1
   let i := fun s => z s h

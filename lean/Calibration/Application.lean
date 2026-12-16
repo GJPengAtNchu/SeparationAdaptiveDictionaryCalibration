@@ -2,7 +2,7 @@ import Calibration.Corollary
 import Calibration.Examples
 
 /-!
-# The four experimental shifts and both actual frequency banks
+# Supplementary full-grid and tensor specializations for four shifts
 
 This specialization eliminates both the abstract feature-bank argument and
 the requirement to supply a polynomial factorization. The scale remains a

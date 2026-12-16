@@ -31,10 +31,10 @@ lake env lean Inspect.lean
 ```
 
 [Inspect.lean](Inspect.lean) displays the types of the principal theorems,
-the comparison and limit definitions, and the axioms of the three main proofs.
+the comparison and limit definitions, and the axioms of selected proofs.
 [Audit.lean](Audit.lean) also fails if a required theorem disappears from the
-imported project. Its list includes the concrete inverses for both banks and
-the fixed-shift application.
+imported project. Its list includes the measured-bank inverse, the explicit grid embedding,
+the fixed-shift comparison, the sample-size ratio and the covariance equivalence.
 
 Inside an editor with Lean support, open the declarations below. Each name has prefix `Calibration.`. Inspect the definitions as well as the outer theorems.
 
@@ -51,7 +51,11 @@ Inside an editor with Lean support, open the declarations below. Each name has p
 | [Corollary.sharpchi](Calibration/Corollary.lean) | Uniform two-sided neighbourhood and fixed real factorizations of arbitrary nonzero shifts |
 | [Divergence.Sharp and Joint](Calibration/Divergence.lean) | Inequalities in the original observation space, including absolute continuity and square integrability |
 | [Corollary.Fixed](Calibration/FixedShift.lean) | Common strictly positive finite limit of the two normalized Pearson divergences |
-| [Application.both](Calibration/Application.lean) | Direct and tensor features on the same experimental root lists |
+| [Curve.transfer](Calibration/Curve.lean) | Interpolation of scaled projected sums from $4m(n-1)+1$ distinct nodes |
+| [Measured.comparison](Calibration/Measured.lean) | Corollary 5.2 on the measured subset and the full experimental grid |
+| [Gain.ratio](Calibration/Gain.lean) | Section 7.1 for least sample sizes under either uniform complexity bound |
+| [Hankel.measured_iff](Calibration/Visibility.lean) | Identical population means at fixed dictionary and activation exactly when the covariance difference is orthogonal to the Hankel space |
+| [Application.both](Calibration/Application.lean) | Additional full-grid and tensor comparison outside the paper |
 
 [Full.regular](Calibration/Full.lean) constructs the required analytic input.
 [Full.sharp](Calibration/Full.lean) is the final statistical theorem for a full dictionary class admitting a positive definite noise covariance. The intermediate theorem `Paper.sharp` accepts the analytic input explicitly, which also allows it to be used with other submodels.

@@ -10,14 +10,15 @@ below to match different manuscript layouts.
 | Path definitions, `tab:paths` | roots | 4 | Defined by the [design](NUMERICAL_PROTOCOL.md) and model code |
 | `fig:population` | population | 448 | population.pdf |
 | `tab:popslopes` | population_fits, raw_fits | 64, 16 | population_slopes.csv |
-| Fixed matched-pair divergences | raw, raw_mesh, raw_mp, raw_tail_audit | 112, 448, 20, 224 | raw_scaling.pdf and input checks |
+| `fig:raw`, fixed matched-pair divergences | raw, raw_mesh, raw_mp, raw_tail_audit | 112, 448, 20, 224 | raw_scaling.pdf and input checks |
 | `tab:sep-fits` | separation_study, separation_fits | 297, 16 | separation_slopes.csv |
 | `fig:sep-study` | separation_study | 288 factorial + 9 wide | separation_scaling.pdf |
 | Same-mesh precision comparisons | separation_precision | 6 | Checked in both Pearson directions |
 | Additional resolution diagnostics | equal_resolution, resolution | 48, 2,000 | resolution.pdf |
 
-The two manuscript figures use the population and separation panels. The other two
-figures are additional diagnostics. Each PDF has a corresponding PNG.
+The three manuscript figures are `population`, `raw_scaling` and
+`separation_scaling`, in order. Only `resolution` is supplemental.
+Each PDF has a corresponding PNG.
 The slope tables use baseline values to three decimals. The local OLS fit in the
 controlled study uses 12 rows for each pair of source count and nuisance setting.
 The reported 16 fits exclude the nine wide rows.

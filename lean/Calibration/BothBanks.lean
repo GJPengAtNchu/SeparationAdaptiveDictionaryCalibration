@@ -2,7 +2,7 @@ import Calibration.Independent
 import Calibration.Tensor
 
 /-!
-# The two feature banks in Corollary 5.2
+# Supplementary full-grid and tensor witnesses for the divergence result
 
 Both constructions work for the same observation laws and the same angular
 paths. Only the inverse constants and the list of phases need change.

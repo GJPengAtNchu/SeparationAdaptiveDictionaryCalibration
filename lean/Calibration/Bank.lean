@@ -1,54 +1,57 @@
 import Calibration.AnyRow
-import Calibration.Plane
-import Calibration.Tensor
+import Calibration.Curve
 
 /-!
-# The bank of size min(J_dir, J_ten)
+# The measured bank of Section 3
 
-In the only case where the tensor count wins, n = 2, ordinary univariate
-interpolation of the scaled directional power sums supplies the entire
-direct-bank comparison. No extra frequencies are measured.
+The auxiliary grid supplies a matching direction. Activation and all
+empirical decisions use only the measured rows. Any distinct interpolation
+nodes work, including every Q-element subset of the auxiliary grid.
 -/
 noncomputable section
 namespace Calibration.Bank
-open MeasureTheory Directions Tensor Independent AnyRow Matching Upper Rates Testing Targets Support
+open MeasureTheory Directions Independent AnyRow Matching Upper Rates Testing Targets Support
 
 variable {m n q : ℕ}
 
-def count (m n : ℕ) := min (directCount m n) (tensorCount m n)
+def count (m n : ℕ) := 4*m*(n-1)+1
 
 theorem cardinality (m n : ℕ) :
     Fintype.card (Index m (count m n)) =
-      min ((2*2^m-1)*directCount m n) ((2*2^m-1)*tensorCount m n) := by
-  simp only [Index, Fintype.card_prod, Fintype.card_fin, count]
-  rw [mul_comm, mul_min_of_nonneg _ _ (Nat.zero_le _)]
+      (2^(m+1)-1)*(4*m*(n-1)+1) := by
+  simp only [Index, Fintype.card_prod, Fintype.card_fin, count, pow_succ]
+  rw [mul_comm (2^m) 2, mul_comm]
 
-theorem enough (m : ℕ) (hn : 2 ≤ n) : 2*m*(n-1) < count m n := by
-  apply lt_min _ (plenty hn)
-  unfold directCount
-  exact Nat.lt_succ_of_le (Nat.mul_le_mul_right _ (Nat.le_mul_of_pos_right _ (Nat.succ_pos m)))
+theorem enough (m : ℕ) (_hn : 2 ≤ n) : 2*m*(n-1) < count m n :=
+  Nat.lt_succ_of_le (Nat.mul_le_mul_right _ (by omega : 2*m ≤ 4*m))
 
-theorem transport {t : Fin q → ℝ} (ht : Function.Injective t) (hm : 2 ≤ m)
+theorem fits (hm : 1 ≤ m) (n : ℕ) : count m n ≤ directCount m n := by
+  unfold count directCount
+  have h := Nat.mul_le_mul_left (2*m) (by omega : 2 ≤ m+1)
+  exact Nat.succ_le_succ (Nat.mul_le_mul_right (n-1) (by nlinarith : 4*m ≤ 2*m*(m+1)))
+
+/-- The denominator is M+1 for both the auxiliary and measured lists. -/
+def grid (M q : ℕ) (i : Fin q) : ℝ := ((i.val:ℝ)+1)/((M:ℝ)+1)
+
+theorem grid_injective (M q : ℕ) : Function.Injective (grid M q) := by
+  intro i j he
+  unfold grid at he
+  have h : (M:ℝ)+1 ≠ 0 := by positivity
+  exact (positive_nodes q).1 (div_left_inj' h |>.mp he)
+
+theorem transport {t : Fin q → ℝ} (ht : Function.Injective t) (_hm : 2 ≤ m)
     (hn : 2 ≤ n) (hq : q = count m n) :
     ∃ (u : Fin (directCount m n) → ℝ) (L : ℝ), Function.Injective u ∧ 0 ≤ L ∧
-      ∀ (D D' : Fin m → Vec n) (a b : ℝ) (k : ℕ), k ≤ 2*m+1 →
+      ∀ (D D' : Fin m → Vec n) (a b : ℝ) (k : ℕ), k ≤ 2*m →
       ∀ η : ℝ, 0 ≤ η →
         (∀ i, |a * projectedSum (unitRow n (t i)) D k -
             b * projectedSum (unitRow n (t i)) D' k| ≤ η) →
         ∀ j, |a * projectedSum (unitRow n (u j)) D k -
             b * projectedSum (unitRow n (u j)) D' k| ≤ L * η := by
-  by_cases h : n = 2
-  · subst n
-    rw [count, min_eq_right (smaller_two hm).le, count_two] at hq
-    subst q
-    let u := fun i : Fin (directCount m 2) => (i.val:ℝ)+1
-    obtain ⟨L,hL,htransfer⟩ := Plane.transfer ht u
-    exact ⟨u,L,(positive_nodes _).1,hL,htransfer⟩
-  · rw [count, min_eq_left (smaller_high (by omega : 3 ≤ n)).le] at hq
-    subst q
-    refine ⟨t,1,ht,zero_le_one,?_⟩
-    intro D D' a b k _ η _ hrow j
-    simpa using hrow j
+  subst q
+  let u := grid (directCount m n) (directCount m n)
+  obtain ⟨L,hL,htransfer⟩ := Curve.transfer (m:=m) (n:=n) (by omega) ht u
+  exact ⟨u,L,grid_injective _ _,hL,htransfer⟩
 
 variable {Θ Ω Y : Type*} [TopologicalSpace Θ] [MeasurableSpace Ω] [NeZero m]
     (M : Model Θ Ω m n) {c : ℝ} {t : Fin (count m n) → ℝ} [MetricSpace Y]
@@ -123,7 +126,7 @@ theorem for_target (hc : 0 < c) (ht : Function.Injective t)
       (fun θ => θ.property) hm hN' hK ha ha' hb hT' hi
 
 /-- Both theorems, parts (i) and (ii), plus the minimax upper bounds.
-The prescribed minimum-size bank of the paper works with the same
+The measured bank of the paper works with the same
 frequencies for all four metrics and all sample sizes. -/
 theorem all_four (hc : 0 < c) (ht : Function.Injective t) :
     (∃ H : ℝ, 0 ≤ H ∧ ∀ θ v, |M.p v - M.p θ| ≤ H * dist (bank M c t θ) (bank M c t v)) ∧

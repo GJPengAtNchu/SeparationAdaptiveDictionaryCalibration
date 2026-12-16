@@ -1,6 +1,6 @@
 # Numerical protocol for Section 6
 
-The experiments in *Separation-Adaptive Minimax Calibration of Bernoulli–Gaussian Dictionaries* evaluate population features and divergences between pairs of full observation laws. The manuscript reports two figures, `population` and `separation_scaling`, and two fitted slope tables. The path-definition table specifies the design. The archive also includes `raw_scaling`, `resolution`, and extra tabulations for inspecting the calculations.
+The experiments in *Separation-Adaptive Minimax Calibration of Bernoulli–Gaussian Dictionaries* evaluate population features and divergences between pairs of full observation laws. Figures 1–3 are `population`, `raw_scaling` and `separation_scaling`. The manuscript also reports two fitted slope tables and a path-definition table. The archive includes the additional `resolution` plot and diagnostic tables.
 
 ## Running the studies
 
@@ -51,7 +51,7 @@ Define $h_j=-1+2(j-1)/(m-1)$ for $j=1,\ldots,m$ and $q(z)=\prod_j(z-h_j)$. Let $
 | Exact split | $0$ | $sh$ |
 | Matched pair | $sh$ | $s h(\eta_m)$ |
 
-The grid $s=0.025,0.04,0.063,0.10,0.16,0.25,0.40$ gives 448 population comparisons across paths, sizes and nuisance settings. The 112 matched pairs also enter the full-law calculations. OLS slopes use only the first four scales. The direct bank takes $Q=2m(m+1)+1$, $t_i=i/(Q+1)$, normalized directions $(1,t_i)^\top$, and radii $\sqrt{0.8\ell}$ for $1\leq\ell\leq 2^{m+1}-1$. It contains 91, 375, 1271 or 3843 features.
+The grid $s=0.025,0.04,0.063,0.10,0.16,0.25,0.40$ gives 448 population comparisons across paths, sizes and nuisance settings. The 112 matched pairs also enter the full-law calculations. OLS slopes use only the first four scales. The Section 6 full grid takes $M=2m(m+1)+1$, $t_i=i/(M+1)$, normalized directions $(1,t_i)^\top$, and radii $\sqrt{0.8\ell}$ for $1\leq\ell\leq 2^{m+1}-1$. It contains 91, 375, 1271 or 3843 features. The smaller measured subset from Section 3 uses $Q=4m+1$ of these nodes at $n=2$. Its counts are 63, 195, 527 and 1323. Taking a supremum over a subset can change the numerical discrepancy, so every plotted feature comparison retains the full grid.
 
 ## Population computations
 

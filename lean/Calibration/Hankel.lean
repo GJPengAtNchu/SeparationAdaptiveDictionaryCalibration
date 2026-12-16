@@ -1,4 +1,4 @@
-import Calibration.Independent
+import Calibration.AnyRow
 
 /-!
 # What the direct bank sees of the covariance
@@ -74,6 +74,21 @@ private theorem powers_span (hn : 0 < n) (hq : 2*n-1 ≤ q) {t : Fin q → ℝ}
     exact h'
   exact PiLp.ext fun i => congrFun hz i
 
+/-- Any sufficiently large set of moment-curve projectors spans the
+Hankel space, including the measured subset in the paper. -/
+theorem rows_span (hn : 0 < n) (hq : 2*n-1 ≤ q) {t : Fin q → ℝ}
+    (ht : Function.Injective t) :
+    Submodule.span ℝ (Set.range (fun r => factor (unitRow n (t r)))) = space n := by
+  have h := congrArg (Submodule.map (fill n)) (powers_span hn hq ht)
+  rw [Submodule.map_span, ← Set.range_comp, Submodule.map_top] at h
+  simpa only [Function.comp_def, projector, space] using h
+
+theorem measured_span (hm : 0 < m) (hn : 0 < n) {t : Fin (4*m*(n-1)+1) → ℝ}
+    (ht : Function.Injective t) :
+    Submodule.span ℝ (Set.range (fun r => factor (unitRow n (t r)))) = space n := by
+  have h := Nat.mul_le_mul_right (n-1) (show 2 ≤ 4*m by omega)
+  exact rows_span hn (by omega) ht
+
 /-- Every direct bank with distinct nodes spans the entire Hankel space. -/
 theorem direct_span (hm : 0 < m) (hn : 0 < n) {t : Direct.Row m n → ℝ}
     (ht : Function.Injective t) :
@@ -83,9 +98,7 @@ theorem direct_span (hm : 0 < m) (hn : 0 < n) {t : Direct.Row m n → ℝ}
     have h := Nat.mul_le_mul_right (n-1) (show 2 ≤ 2*m*(m+1) from
       (show 2 ≤ 2*m by omega).trans (Nat.le_mul_of_pos_right _ (by omega)))
     omega
-  have h := congrArg (Submodule.map (fill n)) (powers_span hn hq ht)
-  rw [Submodule.map_span, ← Set.range_comp, Submodule.map_top] at h
-  simpa only [Function.comp_def, projector, space] using h
+  exact rows_span hn hq ht
 
 theorem direct_dimension (hm : 0 < m) (hn : 0 < n) {t : Direct.Row m n → ℝ}
     (ht : Function.Injective t) :
@@ -152,6 +165,21 @@ theorem invisible (M : Model Θ Ω m n) {θ u : Θ} (hD : M.D θ = M.D u) (hp : 
     rw [inner_sub_right, pairing, pairing, sub_eq_zero] at hq
     exact NNReal.eq_iff.mpr hq
   rw [Direct.bank_eq hmix θ (M.activation θ) hc, Direct.bank_eq hmix u (M.activation u) hc,
+    hD,hp,he]
+
+theorem rows_invisible (M : Model Θ Ω m n) {θ u : Θ} (hD : M.D θ = M.D u) (hp : M.p θ = M.p u)
+    (hcov : entries (M.cov θ) - entries (M.cov u) ∈ (space n)ᗮ)
+    {c : ℝ} (hc : 0 < c) (t : Fin q → ℝ) :
+    AnyRow.bank M c t θ = AnyRow.bank M c t u := by
+  let d := fun a r => M.noiseVar a (unitRow n (t r))
+  funext ⟨r,i⟩
+  have he : d θ r = d u r := by
+    have h : factor (unitRow n (t r)) ∈ space n := ⟨_,projector n (t r)⟩
+    have hq := (Submodule.mem_orthogonal _ _).mp hcov _ h
+    rw [inner_sub_right, pairing, pairing, sub_eq_zero] at hq
+    exact NNReal.eq_iff.mpr hq
+  dsimp only [d] at he
+  rw [AnyRow.bank_eq M hc θ, AnyRow.bank_eq M hc u,
     hD,hp,he]
 
 end Calibration.Hankel

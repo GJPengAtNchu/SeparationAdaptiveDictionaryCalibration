@@ -12,6 +12,7 @@ import Calibration.Complexity
 import Calibration.Corollary
 import Calibration.Covariance
 import Calibration.Cumulants
+import Calibration.Curve
 import Calibration.Direct
 import Calibration.Directions
 import Calibration.Divergence
@@ -24,6 +25,7 @@ import Calibration.FixedGeometry
 import Calibration.FixedShift
 import Calibration.Frequency
 import Calibration.Full
+import Calibration.Gain
 import Calibration.Gaussian
 import Calibration.Guarantees
 import Calibration.Hankel
@@ -33,6 +35,7 @@ import Calibration.Intervals
 import Calibration.Inversion
 import Calibration.Likelihood
 import Calibration.Matching
+import Calibration.Measured
 import Calibration.Metrics
 import Calibration.Minimax
 import Calibration.Mixture
@@ -61,5 +64,6 @@ import Calibration.Testing
 import Calibration.Unrestricted
 import Calibration.Upper
 import Calibration.Variance
+import Calibration.Visibility
 import Calibration.Whitening
 import Calibration.Window

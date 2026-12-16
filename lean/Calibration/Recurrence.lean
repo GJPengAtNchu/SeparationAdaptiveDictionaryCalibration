@@ -356,8 +356,8 @@ theorem selected_moments {P : Set ℝ} (hP : IsCompact P) (hne : P.Nonempty)
   obtain ⟨n, rfl⟩ : ∃ n, m = n+1 := ⟨m-1, by omega⟩
   obtain ⟨D, hD, hd⟩ := activation_from_radial hc hH hδ (pow_pos hb (n+1))
     hb (2^(n+1)) n
-  obtain ⟨C, hC, h⟩ := scaled_discrepancy (m := n+1) hc hH (2*(n+1)+1)
-  have hB : 0 ≤ ((n+1:ℕ):ℝ) * (max 1 H)^(2*(n+1)+1) := by positivity
+  obtain ⟨C, hC, h⟩ := scaled_discrepancy (m := n+1) hc hH (2*(n+1))
+  have hB : 0 ≤ ((n+1:ℕ):ℝ) * (max 1 H)^(2*(n+1)) := by positivity
   obtain ⟨E, hE, he⟩ := selected_bound hP hne hp (n+1) hB hC hD
   refine ⟨E, hE, ?_⟩
   intro p p' d d' a a' hpt hpt' hb1 hb2 ht ht' ha ha' η hη hclose

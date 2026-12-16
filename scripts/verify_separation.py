@@ -147,7 +147,29 @@ def verify(base: Path = DEFAULT) -> None:
             and f(x, "eta") == f(r, "eta")
             for x in rows
         )
+    # Check the claims printed in Section 6, including both endpoints of
+    # each range and all 48 fixed-resolution sweeps within the factorial panel.
+    rho_slopes = [f(r, "rho_exp") for r in fits]
+    deficits = [2 * (int(r["m"]) - 1) - f(r, "delta_exp") for r in fits]
+    assert [round(x, 3) for x in (min(rho_slopes), max(rho_slopes))] == [1.976, 2.024]
+    assert [round(x, 3) for x in (min(deficits), max(deficits))] == [0.020, 0.219]
+    for m, setting, fraction in itertools.product(range(2, 6), settings, fractions):
+        series = sorted(
+            (r for r in fac if int(r["m"]) == m and r["setting"] == setting
+             and f(r, "fraction") == fraction), key=lambda r: f(r, "delta_ref")
+        )
+        assert len(series) == len(scales)
+        assert all(f(x, "chi_f") < f(y, "chi_f") for x, y in zip(series, series[1:]))
     wide = sorted(wide, key=lambda r: f(r, "s"))
+    assert [round(f(r, "delta_pair"), 4) for r in (wide[0], wide[-1])] == [0.0447, 0.8109]
+    assert [format(f(r, "chi_f"), ".3e") for r in (wide[0], wide[-1])] == [
+        "1.176e-12", "5.324e-06"
+    ]
+    assert [format(f(r, "N45"), ".2e") for r in (wide[0], wide[-1])] == [
+        "3.44e+11", "7.61e+04"
+    ]
+    assert format(f(wide[0], "N45") / f(wide[-1], "N45"), ".2e") == "4.53e+06"
+    print("PASS: Section 6 slope ranges, 48 fixed-distance sweeps and reported endpoints")
     assert all(f(x, "N45") > f(y, "N45") for x, y in zip(wide, wide[1:]))
     print(
         "PASS: 297 reconstructed pair geometries, 16 independently recomputed OLS fits, six high-precision records, sample scales, all retained rows."

@@ -5,7 +5,7 @@ import Mathlib.Analysis.Normed.Module.FiniteDimension
 import Mathlib.LinearAlgebra.Basis.VectorSpace
 open Finset
 /-!
-# The alternative tensor direction bank
+# Supplementary tensor direction bank
 
 The positive-node evaluation map has a bounded real left inverse. The proof
 uses the weighted Rolle argument from Matching. The positive projection is
@@ -965,9 +965,9 @@ theorem inverse (hP : IsCompact P) (hne : P.Nonempty)
   let H := 1 + |Λ| + (m : ℝ) * G^2
   have hH : 0 < H := by unfold H; positivity
   obtain ⟨D₀,hD₀,hprob⟩ := activation hP hne hp hm hn hg hc ht hz hD hact hd hmix
-  obtain ⟨C,hC,hcum⟩ := Recurrence.scaled_discrepancy (m := m) hc hH (2*m+1)
+  obtain ⟨C,hC,hcum⟩ := Recurrence.scaled_discrepancy (m := m) hc hH (2*m)
   obtain ⟨E,hE,hs⟩ := selected_bound hP hne hp m
-    (B := (m:ℝ) * (max 1 H)^(2*m+1)) (by positivity) hC hD₀
+    (B := (m:ℝ) * (max 1 H)^(2*m)) (by positivity) hC hD₀
   have hsel : ∀ θ u, ∃ k : Fin m → ℕ, (∀ j, 0 < k j) ∧
       (∀ j, k j ≤ 2*m+1) ∧ Function.Injective k ∧
       ∀ j i, |Matching.projectedSum (tensorUnit n m (t i)) (D θ) (k j) -
@@ -975,7 +975,7 @@ theorem inverse (hP : IsCompact P) (hne : P.Nonempty)
           E * dist (bank μ c t θ) (bank μ c t u) := by
     intro θ u
     let k : Fin m → ℕ := fun j => chooseOrder (j.val+1) (p θ)
-    have hk (j : Fin m) : 2 ≤ k j ∧ 2 * k j ≤ 4*m+2 :=
+    have hk (j : Fin m) : 2 ≤ k j ∧ 2 * k j ≤ 4*m :=
       choice_bounds (Nat.succ_pos _) j.isLt (p θ)
     refine ⟨k,fun j => by have := hk j; omega,fun j => by have := hk j; omega,?_,?_⟩
     · intro i j hij

@@ -2,7 +2,7 @@ import Calibration.Matching
 import Mathlib.LinearAlgebra.Lagrange
 
 /-!
-# Recovering projected power sums in the plane
+# Supplementary planar interpolation for the tensor construction
 
 For n = 2 the tensor bank uses 4m+3 rows. After undoing row normalization, a
 scaled difference of order-k projected sums is a univariate polynomial of

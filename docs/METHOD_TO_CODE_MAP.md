@@ -6,7 +6,7 @@ The numerical code evaluates the population experiment. The formal development h
 
 | Paper operation | Source | What to inspect |
 |---|---|---|
-| Fixed geometry, gains and nuisance settings | [protocol.json](../configs/protocol.json), [model.py](../src/separation_adaptive_dictionary_calibration/model.py) | Angular roots, precision, direct bank and projected distances |
+| Fixed geometry, gains and nuisance settings | [protocol.json](../configs/protocol.json), [model.py](../src/separation_adaptive_dictionary_calibration/model.py) | Angular roots, precision, measured and full grids, projected distances |
 | Signed factor comparison | [model.py](../src/separation_adaptive_dictionary_calibration/model.py) | Unit-gain chordal costs and threshold perfect matching |
 | Population feature discrepancy | [population.py](../src/separation_adaptive_dictionary_calibration/population.py) | Product formula, subset expansion and a selected high-precision peak |
 | Mixture divergences | [raw.py](../src/separation_adaptive_dictionary_calibration/raw.py) | Common whitening, four fixed-perturbation meshes, both Pearson directions, KL and Hellinger |
@@ -17,6 +17,17 @@ The numerical code evaluates the population experiment. The formal development h
 | Tables and recomputation | [reproduce.py](../scripts/reproduce.py) | Numerical panel generation, manuscript rounding and comparison to archived data |
 | Independent checks | [fixed panel](../scripts/verify_tables.py), [controlled panel](../scripts/verify_separation.py), [tests](../tests/) | Row design, identities, regressions, tolerances and selected fresh quadratures |
 
-The two-dimensional experiment deliberately uses the **direct** bank for every
-comparison. Its frequency counts are 91, 375, 1,271 and 3,843 for two through
-five sources. The smaller tensor bank in Appendix A is a separate theoretical construction.
+## Choosing the grid
+
+Use `model.measured_bank(m, n, indices=...)` for the $Q=4m(n-1)+1$
+measured directions. It defaults to the first $Q$ nodes, as in `Paper.nodes`.
+`model.direction_counts(m, n)` returns $(M,Q)$. The node denominator is
+$M+1$ for either selection. The two-dimensional experiments call
+`model.bank(m)` to evaluate the full grid of 91, 375, 1,271 or 3,843
+frequencies for two through five sources.
+
+[Grid tests](../tests/test_measured_bank.py) check the exact row selection,
+the variance moment identity in rational arithmetic and a three-sensor
+covariance perturbation missed by every measured direction. The general
+bounds are in [Curve](../lean/Calibration/Curve.lean) and
+[Visibility](../lean/Calibration/Visibility.lean).

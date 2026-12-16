@@ -79,6 +79,16 @@ def verify(base: Path = DEFAULT) -> None:
             val = np.exp(np.interp(np.log(rho), x, y))
             assert abs(val / float(target["N45"]) - 1) < 1e-10
 
+    # Section 6 reports four specific sensitivities and the ratio computed
+    # before rounding, together with a bound on both directed Pearson fits.
+    at_scale = {r["path"]: float(r["sensitivity"]) for r in group(pop, 5, "baseline")
+                if float(r["s"]) == 0.04}
+    assert [format(at_scale[path], ".3g") for path in paths] == ["19.7", "118", "326", "1.46e+07"]
+    assert format(at_scale["matched"] / at_scale["exact_split"], ".3g") == "4.47e+04"
+    assert max(abs(float(r[k]) - 2 * int(r["m"])) for r in fitr
+               for k in ("chi_f", "chi_r")) < 0.10
+    print("PASS: Section 6 sensitivity example and 32 directed Pearson slopes")
+
     precision = read("raw_mp")
     assert len(precision) == 20
     assert {(int(r["m"]), r["quantity"]) for r in precision} == set(

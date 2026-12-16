@@ -3,6 +3,7 @@ import itertools
 import json
 from functools import lru_cache
 from importlib.resources import files
+from numbers import Integral
 from pathlib import Path
 
 import mpmath as mp
@@ -54,15 +55,55 @@ def arrays(m):
     return tuple(np.array(r, dtype=float) for r in roots(m)[:2])
 
 
+def _integer(value, name):
+    if isinstance(value, bool) or not isinstance(value, Integral):
+        raise TypeError(f"{name} must be an integer")
+    return int(value)
+
+
+def direction_counts(m, n=2):
+    """Return (M, Q) for the full grid and measured subset of Section 3."""
+    m, n = _integer(m, "m"), _integer(n, "n")
+    if m < 2 or n < 2:
+        raise ValueError("m and n must be at least two")
+    return 2 * m * (m + 1) * (n - 1) + 1, 4 * m * (n - 1) + 1
+
+
+def _frequencies(m, n, M, indices, c):
+    t = np.asarray(indices, dtype=float) / (M + 1)
+    if n == 2:  # Retain the original arithmetic for the numerical study.
+        v = np.column_stack([np.ones(len(t)), t]) / np.sqrt(1 + t[:, None] ** 2)
+    else:
+        w = np.column_stack([t**j for j in range(n)])
+        v = w / np.linalg.norm(w, axis=1, keepdims=True)
+    radii = np.sqrt(2 * c * np.arange(1, 2 * 2**m))
+    return (v[:, None, :] * radii[None, :, None]).reshape(-1, n)
+
+
+def measured_bank(m, n=2, *, indices=None, c=None):
+    """Section 3 frequencies, grouped by node and then by radial index.
+
+    Pass Q distinct one-based indices from the M-node grid in the desired
+    order. The default uses the first Q nodes, as in Lean Paper.nodes.
+    The number of frequencies grows exponentially with m.
+    """
+    M, Q = direction_counts(m, n)
+    if indices is None:
+        indices = range(1, Q + 1)
+    idx = [_integer(i, "node index") for i in indices]
+    if len(idx) != Q or len(set(idx)) != Q or min(idx) < 1 or max(idx) > M:
+        raise ValueError(f"expected {Q} distinct one-based node indices in 1..{M}")
+    scale = C["c"] if c is None else float(c)
+    if not np.isfinite(scale) or scale <= 0:
+        raise ValueError("radial scale must be positive and finite")
+    return _frequencies(int(m), int(n), M, idx, scale)
+
+
 @lru_cache(None)
 def bank(m):
-    """Direct cosine bank for two channels and radial constant c."""
-    q = 2 * m * (m + 1) + 1
-    t = np.arange(1, q + 1) / (q + 1)
-    v = np.column_stack([np.ones(q), t]) / np.sqrt(1 + t[:, None] ** 2)
-    return (v[:, None, :] * np.sqrt(2 * C["c"] * np.arange(1, 2 * 2**m))[None, :, None]).reshape(
-        -1, 2
-    )
+    """Full two-sensor grid for the archived Section 6 experiments."""
+    M, _ = direction_counts(m)
+    return _frequencies(int(m), 2, M, range(1, M + 1), C["c"])
 
 
 def rays(a):

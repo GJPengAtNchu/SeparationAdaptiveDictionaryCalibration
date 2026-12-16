@@ -196,37 +196,65 @@ theorem A_ne {k : ℕ} {p : ℝ} (h : (κ k).eval p ≠ 0) : A k p ≠ 0 :=
 theorem A_continuous (k : ℕ) : Continuous (A k) :=
   continuous_const.mul (κ k).continuous
 
-/-- The selected orders use p alone. Ties go to the smaller order. -/
-def chooseOrder (j : ℕ) (p : ℝ) : ℕ :=
-  if |A (2*j+1) p| ≤ |A (2*j) p| then 2*j else 2*j+1
+/-- Order 2 is always available. For j ≥ 2 the pair is (2j−1,2j).
+The value at index zero is used only for strict monotonicity. -/
+def firstOrder (j : ℕ) := if j ≤ 1 then 2*j else 2*j-1
 
-theorem choice (j : ℕ) (p : ℝ) : chooseOrder j p = 2*j ∨ chooseOrder j p = 2*j+1 := by
-  unfold chooseOrder; split <;> simp
+def chooseOrder (j : ℕ) (p : ℝ) : ℕ :=
+  if |A (2*j) p| ≤ |A (firstOrder j) p| then firstOrder j else 2*j
+
+theorem choice (j : ℕ) (p : ℝ) :
+    chooseOrder j p = firstOrder j ∨ chooseOrder j p = 2*j := by
+  unfold chooseOrder
+  split <;> simp
+
+theorem choice_one (p : ℝ) : chooseOrder 1 p = 2 := by
+  simp [chooseOrder, firstOrder]
 
 theorem choice_max (j : ℕ) (p : ℝ) :
-    |A (chooseOrder j p) p| = max |A (2*j) p| |A (2*j+1) p| := by
+    |A (chooseOrder j p) p| = max |A (firstOrder j) p| |A (2*j) p| := by
   unfold chooseOrder
   split
   · exact (max_eq_left (by assumption)).symm
   · rename_i h
     exact (max_eq_right (le_of_not_ge h)).symm
 
+theorem choice_range (j : ℕ) (p : ℝ) :
+    2*j-1 ≤ chooseOrder j p ∧ chooseOrder j p ≤ 2*j := by
+  have h := choice j p
+  unfold firstOrder at h
+  split at h <;> omega
+
 theorem choice_strictMono (p : ℝ) : StrictMono (fun j => chooseOrder j p) := by
   intro i j hij
-  have hi := choice i p
-  have hj := choice j p
+  have hi := choice_range i p
+  have hj := choice_range j p
   change chooseOrder i p < chooseOrder j p
   omega
 
 theorem choice_bounds {j m : ℕ} (hj : 1 ≤ j) (hm : j ≤ m) (p : ℝ) :
-    2 ≤ chooseOrder j p ∧ 2 * chooseOrder j p ≤ 4*m + 2 := by
-  have h := choice j p
-  omega
+    2 ≤ chooseOrder j p ∧ 2 * chooseOrder j p ≤ 4*m := by
+  have h := choice_range j p
+  by_cases hj' : j = 1
+  · subst j
+    rw [choice_one]
+    omega
+  · omega
 
 theorem choice_nonzero {j : ℕ} (hj : 1 ≤ j) {p : ℝ} (hp : p ∈ Ioo (0:ℝ) 1) :
     0 < |A (chooseOrder j p) p| := by
-  rw [choice_max]
-  rcases consecutive_nonvanishing hp (k := 2*j) (by omega) with h | h
+  by_cases hj' : j = 1
+  · subst j
+    rw [choice_one]
+    apply abs_pos.mpr
+    apply A_ne
+    have h₂ : (κ 2).eval p = p * (1 - p) := by simp [κ]
+    rw [h₂]
+    exact mul_ne_zero hp.1.ne' (sub_pos.mpr hp.2).ne'
+  rw [choice_max, firstOrder, if_neg (by omega : ¬j ≤ 1)]
+  have h := consecutive_nonvanishing hp (k := 2*j-1) (by omega)
+  rw [show 2*j-1+1 = 2*j by omega] at h
+  rcases h with h | h
   · exact lt_of_lt_of_le (abs_pos.mpr (A_ne h)) (le_max_left _ _)
   · exact lt_of_lt_of_le (abs_pos.mpr (A_ne h)) (le_max_right _ _)
 
@@ -307,15 +335,15 @@ theorem selected_bound {P : Set ℝ} (hP : IsCompact P) (hne : P.Nonempty)
     (hB : 0 ≤ B) (hC : 0 ≤ C) (hD : 0 ≤ D) :
     ∃ E : ℝ, 0 ≤ E ∧ ∀ p ∈ P, ∀ q ∈ P, ∀ δ : ℝ, ∀ S S' : ℕ → ℝ,
       |q-p| ≤ D * δ →
-      (∀ k, 2 ≤ k → k ≤ 2*m+1 → |S' k| ≤ B) →
-      (∀ k, 2 ≤ k → k ≤ 2*m+1 → |A k p * S k - A k q * S' k| ≤ C * δ) →
+      (∀ k, 2 ≤ k → k ≤ 2*m → |S' k| ≤ B) →
+      (∀ k, 2 ≤ k → k ≤ 2*m → |A k p * S k - A k q * S' k| ≤ C * δ) →
       ∀ j, 1 ≤ j → j ≤ m → |S (chooseOrder j p) - S' (chooseOrder j p)| ≤ E * δ := by
   obtain ⟨a, ha, hu⟩ := uniform_choice hP hne hp m
-  obtain ⟨L, hL, hl⟩ := uniform_lipschitz (2*m+1)
+  obtain ⟨L, hL, hl⟩ := uniform_lipschitz (2*m)
   refine ⟨(C + (L*D) * B) / a, by positivity, ?_⟩
   intro p hpt q hqt δ S S' hpq hs hc j hj hm
   obtain ⟨h₁, h₂⟩ := choice_bounds hj hm p
-  have hk : chooseOrder j p ≤ 2*m+1 := by omega
+  have hk : chooseOrder j p ≤ 2*m := by omega
   refine one_sided ha (hu j hj hm p hpt) ?_ (hs _ h₁ hk) (hc _ h₁ hk)
   refine (hl _ hk p (Ioo_subset_Icc_self (hp hpt)) q (Ioo_subset_Icc_self (hp hqt))).trans ?_
   rw [mul_assoc]

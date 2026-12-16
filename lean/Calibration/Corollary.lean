@@ -5,7 +5,7 @@ import Calibration.FixedShift
 
 The same neighbourhood works for both signs of the perturbation. The
 reference law, the gain and the noise are fixed before choosing the path.
-The direct and tensor constructions can be evaluated on the very same
+The measured and full-grid constructions can be evaluated on the very same
 laws, including at any fixed shift outside the local neighbourhood.
 -/
 noncomputable section

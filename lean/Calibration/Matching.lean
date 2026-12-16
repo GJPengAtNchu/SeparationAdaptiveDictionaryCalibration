@@ -1039,12 +1039,12 @@ def projectedSum (v : Vec n) (D : Fin m → Vec n) (k : ℕ) :=
   ∑ j, (⟪v,D j⟫ ^ 2) ^ k
 
 theorem projected_bound {G : ℝ} (v : Vec n) (D : Fin m → Vec n)
-    (h : ∀ j, ⟪v,D j⟫ ^ 2 ≤ G ^ 2) {k : ℕ} (hk : k ≤ 2*m+1) :
-    |projectedSum v D k| ≤ (m : ℝ) * (1+G^2)^(2*m+1) := by
+    (h : ∀ j, ⟪v,D j⟫ ^ 2 ≤ G ^ 2) {k : ℕ} (hk : k ≤ 2*m) :
+    |projectedSum v D k| ≤ (m : ℝ) * (1+G^2)^(2*m) := by
   unfold projectedSum
   refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
   calc
-    _ ≤ ∑ _j : Fin m, (1+G^2)^(2*m+1) := by
+    _ ≤ ∑ _j : Fin m, (1+G^2)^(2*m) := by
       apply Finset.sum_le_sum
       intro j _
       rw [abs_of_nonneg (pow_nonneg (sq_nonneg _) _)]
@@ -1066,14 +1066,14 @@ theorem direct_inverse {Θ F Y : Type*} [MetricSpace F] [MetricSpace Y]
       (∀ j, dist (factor (D θ j)) (factor (D u (π j))) ≤ R) → dist (T θ) (T u) ≤ L * R)
     (hgap : ∀ θ i j, i ≠ j → gap θ ≤ dist (factor (D θ i)) (factor (D θ j)))
     (hprob : ∀ θ u, |p u - p θ| ≤ H * dist (b θ) (b u))
-    (hcumulant : ∀ θ u r (k : ℕ), 2 ≤ k → k ≤ 2*m+1 →
+    (hcumulant : ∀ θ u r (k : ℕ), 2 ≤ k → k ≤ 2*m →
       let v := unitRow n (t r)
       |A k (p θ) * projectedSum v (D θ) k - A k (p u) * projectedSum v (D u) k|
        ≤ C * dist (b θ) (b u)) :
     ∃ K : ℝ, 0 ≤ K ∧ Upper.Inverse b T gap m K := by
   obtain ⟨β, hβ, hbank⟩ := direct_bank hn hm ht
   obtain ⟨E, hE, hselected⟩ := selected_bound hP hne hp m
-    (B := (m : ℝ) * (1+G^2)^(2*m+1)) (by positivity) hC hH
+    (B := (m : ℝ) * (1+G^2)^(2*m)) (by positivity) hC hH
   refine inverse_from_projections (lo := β^2*g^2) (hi := G^2) (κ := β^2)
     hm (by positivity) (by positivity) hE hL (fun θ i => factor (D θ i))
     b T gap hlift hgap ?_
@@ -1081,7 +1081,7 @@ theorem direct_inverse {Θ F Y : Type*} [MetricSpace F] [MetricSpace Y]
   obtain ⟨r, _, ha, ha', hedge⟩ := hbank g G hg (D θ) (D u) (hD θ) (hD u)
   let v := unitRow n (t r)
   let k : Fin m → ℕ := fun j => chooseOrder (j.val+1) (p θ)
-  have hk (j : Fin m) : 2 ≤ k j ∧ 2 * k j ≤ 4*m + 2 :=
+  have hk (j : Fin m) : 2 ≤ k j ∧ 2 * k j ≤ 4*m :=
     choice_bounds (Nat.succ_pos _) j.isLt (p θ)
   refine ⟨(fun j => ⟪v,D θ j⟫ ^ 2), (fun j => ⟪v,D u j⟫ ^ 2), k,
     fun j => (by have := hk j; omega), fun j => (by have := hk j; omega),

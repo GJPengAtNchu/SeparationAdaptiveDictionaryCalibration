@@ -24,3 +24,27 @@ The displayed types and transitive dependencies come from the checked project. -
 #print axioms Calibration.Paper.upper
 #print axioms Calibration.Full.sharp
 #print axioms Calibration.Corollary.sharpchi
+
+#print Calibration.Bank.count
+#check Calibration.Cumulants.choice_one
+#check Calibration.Cumulants.choice_bounds
+#check Calibration.Cumulants.uniform_choice
+#check Calibration.Curve.degree_difference
+#check Calibration.Curve.transfer
+#check Calibration.Bank.fits
+#check Calibration.Bank.cardinality
+#check Calibration.Bank.transport
+#check Calibration.Bank.all_four
+#check Calibration.Paper.nodes_subset
+#check Calibration.Measured.inverse
+#check Calibration.Measured.comparison
+#check Calibration.Gain.work_ratio
+#check Calibration.Gain.ratio
+#check Calibration.Hankel.measured_span
+#check Calibration.Hankel.rows_invisible
+#check Calibration.Hankel.symmetric_blind
+#print axioms Calibration.Measured.comparison
+#print axioms Calibration.Gain.ratio
+#check Calibration.Hankel.projected_noise
+#check Calibration.Hankel.measured_iff
+#print axioms Calibration.Hankel.measured_iff

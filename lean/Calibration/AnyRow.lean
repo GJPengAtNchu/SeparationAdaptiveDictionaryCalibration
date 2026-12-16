@@ -87,11 +87,11 @@ theorem row_bound (θ : Θ) (v : Vec n) (hv : ‖v‖ = 1) :
   exact pow_le_pow_left₀ (abs_nonneg _) (h.trans (M.gains θ j).2) _
 
 theorem scaled (hc : 0 < c) (t : Fin q → ℝ) :
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ θ u r (k : ℕ), 2 ≤ k → k ≤ 2*m+1 →
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ θ u r (k : ℕ), 2 ≤ k → k ≤ 2*m →
       let v := unitRow n (t r)
       |A k (M.p θ) * projectedSum v (M.D θ) k - A k (M.p u) * projectedSum v (M.D u) k|
         ≤ C * dist (bank M c t θ) (bank M c t u) := by
-  obtain ⟨C,hC,h⟩ := Recurrence.scaled_discrepancy (m := m) hc (upperVar_pos M) (2*m+1)
+  obtain ⟨C,hC,h⟩ := Recurrence.scaled_discrepancy (m := m) hc (upperVar_pos M) (2*m)
   refine ⟨C,hC,?_⟩
   intro θ u r k hk hk'
   let v := unitRow n (t r)
@@ -133,7 +133,7 @@ theorem activation (hc : 0 < c) (ht : Function.Injective t) (hq : 2*m*(n-1) < q)
 theorem all_rows (hc : 0 < c) (ht : Function.Injective t) (hq : 2*m*(n-1) < q) :
     ∃ H C : ℝ, 0 ≤ H ∧ 0 ≤ C ∧
       (∀ θ u, |M.p u - M.p θ| ≤ H * dist (bank M c t θ) (bank M c t u)) ∧
-      ∀ θ u r (k : ℕ), 2 ≤ k → k ≤ 2*m+1 →
+      ∀ θ u r (k : ℕ), 2 ≤ k → k ≤ 2*m →
       let v := unitRow n (t r)
       |A k (M.p θ) * projectedSum v (M.D θ) k - A k (M.p u) * projectedSum v (M.D u) k|
         ≤ C * dist (bank M c t θ) (bank M c t u) := by

@@ -15,22 +15,27 @@ variable {Θ Ω : Type*} [TopologicalSpace Θ] [MeasurableSpace Ω]
     [Nonempty Θ] [CompactSpace Θ] [MeasurableSpace Θ] [BorelSpace Θ]
     {m n : ℕ} [NeZero m]
 
-/-- One explicit choice of distinct positive nodes, fixed before observing data. -/
-def nodes (q : ℕ) (i : Fin q) : ℝ := (i.val:ℝ) + 1
+/-- An explicit Q-node subset of the M-node grid. -/
+def nodes (m n : ℕ) := Bank.grid (directCount m n) (Bank.count m n)
+
+omit [NeZero m] in
+theorem nodes_subset (hm : 1 ≤ m) (i : Fin (Bank.count m n)) :
+    ∃ j : Fin (directCount m n), nodes m n i = Bank.grid (directCount m n) (directCount m n) j :=
+  ⟨⟨i.val,lt_of_lt_of_le i.isLt (Bank.fits hm n)⟩,rfl⟩
 
 /-- Theorems 2.1 and 2.2, parts (i) and (ii), and both minimax upper bounds.
 Holds spells out the samplewise diameter, coverage and pointwise rates. -/
 theorem upper (M : Model Θ Ω m n) {c : ℝ} (hc : 0 < c) :
-    let t := nodes (Bank.count m n)
+    let t := nodes m n
     Fintype.card (AnyRow.Index m (Bank.count m n)) =
-      min ((2*2^m-1)*directCount m n) ((2*2^m-1)*Tensor.tensorCount m n) ∧
+      (2^(m+1)-1)*(4*m*(n-1)+1) ∧
     (∃ H : ℝ, 0 ≤ H ∧ ∀ θ v, |M.p v - M.p θ| ≤
       H * dist (AnyRow.bank M c t θ) (AnyRow.bank M c t v)) ∧
     Bank.Holds M c t (fun θ => factorMultiset (M.D θ)) ∧
     Bank.Holds M c t (fun θ => rayMultiset (M.D θ)) ∧
     Bank.Holds M c t (fun θ => factorSet (M.D θ)) ∧
     Bank.Holds M c t (fun θ => raySet (M.D θ)) :=
-  ⟨Bank.cardinality m n, Bank.all_four M hc (positive_nodes _).1⟩
+  ⟨Bank.cardinality m n, Bank.all_four M hc (Bank.grid_injective _ _)⟩
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
     [MeasurableSpace E] [BorelSpace E] {k : ℕ} {α : ℝ}
