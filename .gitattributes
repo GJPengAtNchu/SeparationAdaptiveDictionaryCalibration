@@ -1,0 +1,6 @@
+* text=auto eol=lf
+artifacts/canonical_paper_export/** -text
+configs/protocol.json -text
+*.png binary
+*.pdf binary
+artifacts/canonical_paper_export/results/*.csv whitespace=cr-at-eol
