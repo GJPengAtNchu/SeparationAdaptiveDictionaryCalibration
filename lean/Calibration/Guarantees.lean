@@ -186,14 +186,16 @@ def Sharp (T : Θ → Y) (α : ℝ) : Prop :=
         pointMinimax law target ∈ Set.Icc (l₁ * rate m N Δ) (U₁ * rate m N Δ) ∧
         diameterMinimax law target α ∈ Set.Icc (l₂ * rate m N Δ) (U₂ * rate m N Δ)
 
-variable {α : ℝ}
+/-- Both comparison thresholds and the point constants are uniform in α. -/
+def UniformSharp (T : Θ → Y) : Prop :=
+  letI : MeasurableSpace (Set.range T) := borel _
+  Minimax.UniformRates M.law (inRange T) (gap M) m
 
 set_option maxHeartbeats 1200000 in
-theorem sharp_for_target {T : Θ → Y} (hT : Continuous T) (hU : Holds M T)
-    (hα : 0 < α) (hh : α < 1/2)
+theorem uniform_for_target {T : Θ → Y} (hT : Continuous T) (hU : Holds M T)
     (hpath : ∃ a c K S H : ℝ, 0 < a ∧ 0 < c ∧ 0 < K ∧ 0 < S ∧ 0 < H ∧
       Minimax.Alternatives M.law (inRange T) (gap M) m a c K S H) :
-    Sharp M T α := by
+    UniformSharp M T := by
   letI : MeasurableSpace (Set.range T) := borel _
   letI : BorelSpace (Set.range T) := ⟨rfl⟩
   letI : CompactSpace (Set.range T) := compact_range T hT
@@ -202,9 +204,26 @@ theorem sharp_for_target {T : Θ → Y} (hT : Continuous T) (hU : Holds M T)
   have hm : 0 < m := by have := M.hm; omega
   obtain ⟨C,hC,hi,_⟩ := hU
   obtain ⟨a,c,K,S,H,ha,hc,hK,hs,he,hp⟩ := hpath
-  have res := Minimax.sharp_rates M.law (inRange T) (gap M) _ (phase_measurable M.c M.t)
-    hm hα hh ha hc hC hK hs he (features_continuous M) (continuous_inRange T hT) hi hp
+  have res := Minimax.sharp_rates_uniform M.law (inRange T) (gap M) _ (phase_measurable M.c M.t)
+    hm ha hc hC hK hs he (features_continuous M) (continuous_inRange T hT) hi hp
   exact res
+
+variable {α : ℝ}
+
+omit [Nonempty Θ] [CompactSpace Θ] [MeasurableSpace Θ] [BorelSpace Θ] in
+/-- Specializing preserves the witnesses for the fixed-level API. -/
+theorem specialize {T : Θ → Y} (h : UniformSharp M T)
+    (hα : 0 < α) (hh : α < 1/2) : Sharp M T α := by
+  obtain ⟨d,n,l₁,U₁,hd,hn,hl₁,hU₁,hall⟩ := h
+  obtain ⟨l₂,U₂,hl₂,hU₂,hr⟩ := hall α hα hh
+  exact ⟨d,n,l₁,l₂,U₁,U₂,hd,hn,hl₁,hl₂,hU₁,hU₂,hr⟩
+
+theorem sharp_for_target {T : Θ → Y} (hT : Continuous T) (hU : Holds M T)
+    (hα : 0 < α) (hh : α < 1/2)
+    (hpath : ∃ a c K S H : ℝ, 0 < a ∧ 0 < c ∧ 0 < K ∧ 0 < S ∧ 0 < H ∧
+      Minimax.Alternatives M.law (inRange T) (gap M) m a c K S H) :
+    Sharp M T α := by
+  exact specialize M (uniform_for_target M hT hU hpath) hα hh
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
     [MeasurableSpace E] [BorelSpace E] {k : ℕ}
@@ -215,6 +234,30 @@ additional model hypothesis beyond the upper-bound experiment is the
 analytic angular submodel in AngularLower.Regular, including its density
 identification and envelope conditions. Neither inverse stability nor a
 divergence bound is assumed. The dimension is written m = k + 1. -/
+theorem uniform_all_four (M' : Experiment Θ (k+1) n)
+    {g : ℝ} (hg : 0 < g)
+    (h : Fin (k+1) → ℝ) (hinj : Function.Injective h)
+    (hreg : AngularLower.Regular E M'.law M'.D M'.hn g h) :
+    UniformSharp M' (fun θ => factorMultiset (M'.D θ)) ∧
+    UniformSharp M' (fun θ => rayMultiset (M'.D θ)) ∧
+    UniformSharp M' (fun θ => factorSet (M'.D θ)) ∧
+    UniformSharp M' (fun θ => raySet (M'.D θ)) := by
+  letI : ∀ θ, IsProbabilityMeasure (M'.law θ) := M'.probability
+  have hn := fun θ j => M'.hg.trans_le (M'.gains θ j).1
+  obtain ⟨hf, hr, hfs, hrs⟩ := all_four M'
+  refine ⟨uniform_for_target M' (factor_multiset_continuous M'.dictionary_continuous)
+      hf ?_,
+    uniform_for_target M' (ray_multiset_continuous M'.dictionary_continuous hn)
+      hr ?_,
+    uniform_for_target M' (factor_set_continuous M'.dictionary_continuous)
+      hfs ?_,
+    uniform_for_target M' (ray_set_continuous M'.dictionary_continuous hn)
+      hrs ?_⟩
+  all_goals
+    refine AngularLower.alternatives M'.law M'.D _ M'.hm M'.hn hg h hinj ?_ hreg
+    intro i j
+    simp [inRange_dist]
+
 theorem sharp_all_four (M' : Experiment Θ (k+1) n)
     (hα : 0 < α) (hh : α < 1/2) {g : ℝ} (hg : 0 < g)
     (h : Fin (k+1) → ℝ) (hinj : Function.Injective h)
@@ -223,20 +266,8 @@ theorem sharp_all_four (M' : Experiment Θ (k+1) n)
     Sharp M' (fun θ => rayMultiset (M'.D θ)) α ∧
     Sharp M' (fun θ => factorSet (M'.D θ)) α ∧
     Sharp M' (fun θ => raySet (M'.D θ)) α := by
-  letI : ∀ θ, IsProbabilityMeasure (M'.law θ) := M'.probability
-  have hn := fun θ j => M'.hg.trans_le (M'.gains θ j).1
-  obtain ⟨hf, hr, hfs, hrs⟩ := all_four M'
-  refine ⟨sharp_for_target M' (factor_multiset_continuous M'.dictionary_continuous)
-      hf hα hh ?_,
-    sharp_for_target M' (ray_multiset_continuous M'.dictionary_continuous hn)
-      hr hα hh ?_,
-    sharp_for_target M' (factor_set_continuous M'.dictionary_continuous)
-      hfs hα hh ?_,
-    sharp_for_target M' (ray_set_continuous M'.dictionary_continuous hn)
-      hrs hα hh ?_⟩
-  all_goals
-    refine AngularLower.alternatives M'.law M'.D _ M'.hm M'.hn hg h hinj ?_ hreg
-    intro i j
-    simp [inRange_dist]
+  obtain ⟨a,b,c,d⟩ := uniform_all_four M' hg h hinj hreg
+  exact ⟨specialize M' a hα hh, specialize M' b hα hh,
+    specialize M' c hα hh, specialize M' d hα hh⟩
 
 end Calibration.Guarantees

@@ -1,19 +1,29 @@
-# Separation-Adaptive Minimax Calibration of Bernoulli–Gaussian Dictionaries
+# Separation-Dependent Inverse Stability and Minimax Calibration of Bernoulli–Gaussian Dictionaries
 
 This repository accompanies the paper of the same title. It contains the
 numerical studies in Section 6, the underlying data for the figures and
 tables, and [Lean 4 proofs](lean/README.md) corresponding to the paper's
-two theorems, four lemmas and two corollaries.
+two theorems, four lemmas and two corollaries. The
+[proof comparison](docs/PROOF_COMPARISON.md) explains how the arguments
+differ and which constants can be chosen independently of the confidence level.
 
 | Result | Lean entry point |
 |---|---|
+| Product model with possibly singular Gaussian noise | [Concrete.upper and Concrete.sharp](lean/Calibration/Concrete.lean) |
+| Vibration example and symmetric splitting | [Splitting](lean/Calibration/Splitting.lean) |
+| Nonempty regions and known separation | [Restricted.replace and Restricted.known](lean/Calibration/Restricted.lean) |
+| Finite Pearson divergence in both directions | [FiniteRatio.both and FiniteRatio.study](lean/Calibration/FiniteRatio.lean) |
+| Covariance recovery in dimension two and empirical laws in higher dimensions | [BlindCovariance](lean/Calibration/BlindCovariance.lean) |
 | Finite-feature inverse estimates and adaptive inference | [Paper.upper](lean/Calibration/Paper.lean) |
+| One estimator for all confidence levels and the logarithmic expected feature bound | [Bank.Holds](lean/Calibration/Bank.lean) and [Upper.mean_error](lean/Calibration/Upper.lean) |
+| Common separation and sample cutoffs for every confidence level above one half | [Concrete.sharp_uniform](lean/Calibration/Concrete.lean) |
 | Minimax rates and sample complexity | [Full.sharp](lean/Calibration/Full.lean) |
 | Unrestricted point risk and confidence diameter | [Unrestricted.upper and Unrestricted.sharp](lean/Calibration/Unrestricted.lean) |
 | Interpolation from measured directions | [Curve.transfer](lean/Calibration/Curve.lean) and [Bank.transport](lean/Calibration/Bank.lean) |
 | Divergence orders and the common positive limit | [Corollary.sharpchi](lean/Calibration/Corollary.lean) |
 | Matched paths on the measured subset and the full grid | [Measured.comparison](lean/Calibration/Measured.lean) |
 | Ratio of least sample sizes | [Gain.ratio](lean/Calibration/Gain.lean) |
+| Fixed-sample certification of a fitted target | [Certification.fixed_sample](lean/Calibration/Certification.lean) |
 | Noise covariance at fixed dictionary and activation | [Hankel.measured_iff](lean/Calibration/Visibility.lean) |
 
 The [proof map](docs/PROOF_MAP.md) gives the assumptions, alternative proof
@@ -71,6 +81,9 @@ indices in $1,\ldots,M$. Both grids use $t_i=i/(M+1)$. See the
 ## Numerical studies
 
 The repository evaluates population features and full Gaussian mixture laws.
+The [component check](scripts/verify_article.py) reconstructs all 409 pairs
+used in the Pearson calculations and checks both directions of the
+covariance comparison over all 6,288 matched component pairs.
 All experiments are synthetic and deterministic.
 
 | Study | Design | Result to reproduce |
@@ -110,9 +123,11 @@ python scripts/reproduce.py
 python scripts/reproduce.py --recompute
 ```
 
-Replay writes the three manuscript figures (`population`, `raw_scaling` and
-`separation_scaling`), one extra diagnostic (`resolution`) and two fitted
-tables to `generated/replay/`. Each figure has PDF and PNG versions.
+Replay writes [Figures 1–5](docs/RESULT_PROVENANCE.md), one extra diagnostic
+(`resolution`) and Tables 3–4 to `generated/replay/`. Each figure has PDF
+and PNG versions. The columns `rho_reference` and `delta_reference` in
+Table 4 give the powers in the two-sided bound. The fitted columns are
+finite-grid regressions.
 Full recomputation evaluates all quadratures, including multiprecision
 checks, in a fresh subdirectory of `generated/recompute/`. Both leave the
 [canonical export](artifacts/canonical_paper_export/) unchanged. The original
@@ -134,8 +149,11 @@ The checker builds the proof modules, verifies import coverage and examines
 the transitive axioms of all project theorems. Run `lake env lean Inspect.lean`
 inside `lean/` after the build to display the encoded statements and
 the dependencies of the main proofs. The [root certificates](lean/Calibration/Examples.lean)
-cover the four fixed shifts. The numerical quadratures and fitted slopes
-are checked separately in Python.
+cover the four fixed shifts. The [certification lemma](lean/Calibration/Certification.lean) controls the
+probability of issuing an incorrect certificate at a fixed sample size.
+It allows a fit computed from the same observations. Computing a tight bound
+on the worst compatible error remains open. Python checks the numerical
+quadratures and fitted slopes separately.
 
 ## Reproducibility guide
 
@@ -147,5 +165,5 @@ are checked separately in Python.
 
 ## Citation and reuse
 
-Please cite *Separation-Adaptive Minimax Calibration of Bernoulli–Gaussian Dictionaries*
+Please cite *Separation-Dependent Inverse Stability and Minimax Calibration of Bernoulli–Gaussian Dictionaries*
 when using the results. No software license has been granted in this snapshot.

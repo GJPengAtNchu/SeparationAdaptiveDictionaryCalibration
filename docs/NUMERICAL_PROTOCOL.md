@@ -1,6 +1,6 @@
 # Numerical protocol for Section 6
 
-The experiments in *Separation-Adaptive Minimax Calibration of Bernoulli–Gaussian Dictionaries* evaluate population features and divergences between pairs of full observation laws. Figures 1–3 are `population`, `raw_scaling` and `separation_scaling`. The manuscript also reports two fitted slope tables and a path-definition table. The archive includes the additional `resolution` plot and diagnostic tables.
+The experiments in *Separation-Dependent Inverse Stability and Minimax Calibration of Bernoulli–Gaussian Dictionaries* evaluate population features and divergences between pairs of full observation laws. Figures 1–5 are `transition`, `geometry`, `population`, `raw_scaling` and `separation_scaling`. The manuscript also reports two fitted slope tables and a path-definition table. The archive includes the additional `resolution` plot and diagnostic tables.
 
 ## Running the studies
 
@@ -12,11 +12,12 @@ python -m pytest -q
 python scripts/reproduce.py
 ```
 
-The default command verifies the [archived CSVs](../artifacts/canonical_paper_export/results/) and renders four PDF/PNG pairs in `generated/replay/figures/`. It writes the baseline estimates to three decimals in `generated/replay/tables/population_slopes.csv` and `generated/replay/tables/separation_slopes.csv`. The two verifiers can also run independently.
+The default command verifies the [archived CSVs](../artifacts/canonical_paper_export/results/) and renders six PDF/PNG pairs in `generated/replay/figures/`. It writes the baseline estimates to three decimals in `generated/replay/tables/population_slopes.csv` and `generated/replay/tables/separation_slopes.csv`. The three verifiers can also run independently.
 
 ```sh
 python scripts/verify_tables.py
 python scripts/verify_separation.py
+python scripts/verify_article.py
 ```
 
 To evaluate the integrals again, including all multiprecision comparisons, use the following command.
@@ -67,6 +68,10 @@ For the moment-matched paths, the unperturbed and perturbed polynomial roots are
 
 Implementation lives in [`src/model.py`](../src/separation_adaptive_dictionary_calibration/model.py), [`src/population.py`](../src/separation_adaptive_dictionary_calibration/population.py). Recorded results are in [`results/roots.csv`](../artifacts/canonical_paper_export/results/roots.csv), [`results/population.csv`](../artifacts/canonical_paper_export/results/population.csv), [`results/population_fits.csv`](../artifacts/canonical_paper_export/results/population_fits.csv).
 
+## Component comparison for Section 6.4
+
+The [article checks](../scripts/verify_article.py) reconstruct the 112 fixed-perturbation pairs and all 297 fixed-distance pairs. The verifier enumerates permutations, relabels the second dictionary by an optimal bottleneck assignment and constructs both covariances for every shared activation pattern. The resulting 6,288 matched pairs satisfy $2C'_A-C_A\succ0$ and $2C_A-C'_A\succ0$ numerically. The largest $m\rho_X$ values in the two studies are 0.299390 and 0.0748685, respectively. The smallest noise eigenvalue among the four settings is 0.30. This checks the inputs to the paper's integrability argument. It supplies no bound on quadrature error.
+
 ## Raw-law quadrature
 
 To evaluate divergences between the complete observation laws in $\mathbb R^2$, we apply the common whitening transformation $W^{-1/2}$ with $W=\Sigma_\epsilon+me_1e_1^\top$. Each of the $2^m$ active subsets contributes its conditional Gaussian density and mixture weight, and the complete mixture densities are accumulated via `log-sum-exp`. Writing $u=\log(f/g)$, the forward Pearson integrand is evaluated as $g\,\operatorname{expm1}(u)^2$ (with $f$ and $g$ exchanged for the reverse divergence), the squared Hellinger distance as $\frac12\int(\sqrt f-\sqrt g)^2$, and the KL divergence via the nonnegative centered kernel $g(e^u u-\operatorname{expm1}(u))$ — which removes the zero-integral linear term and uses a Taylor expansion for small $|u|$.
@@ -109,7 +114,7 @@ Implementation lives in [`src/tail_audit.py`](../src/separation_adaptive_diction
 
 ## Additional nuisance results
 
-The forward Pearson divergence $\chi^2(P_s,P'_s)$ has the following fitted log–log slopes versus $s$ over the four small scales $s\leq0.1$.
+The forward Pearson divergence $\chi^2(P_{s,0},P_{s,\eta_m})$ has the following fitted log–log slopes versus $s$ over the four small scales $s\leq0.1$.
 
 | $m$ | Baseline | Lower activation | Higher noise | Correlated noise |
 |---:|---:|---:|---:|---:|
@@ -124,7 +129,7 @@ The additional equal-resolution sample scales are obtained by piecewise linear i
 
 ### Additional resolution plot and equal-SNR comparison
 
-The two-panel [resolution diagnostic](../artifacts/canonical_paper_export/figures/resolution.pdf) is an additional output. The left panel shows $N_{0.45}$ versus $\rho_X$. The right panel shows the pointwise maximum of the numerical two-point lower-bound diagnostics over the seven evaluated matched pairs at each $m$ (positive values shown). The label “Dictionary separation” on this archived plot denotes $\rho_X$, the distance between the dictionaries. Throughout the paper $\Delta_X$ describes separation within one dictionary. The curves provide numerical diagnostics. Their values cannot certify a bound or guarantee a sufficient sample size.
+The two-panel [resolution diagnostic](../artifacts/canonical_paper_export/figures/resolution.pdf) is an additional output. The left panel shows $N_{0.45}$ versus $\rho_X$. The right panel shows the pointwise maximum of the numerical two-point lower-bound diagnostics over the seven evaluated matched pairs at each $m$ (positive values shown). The label “Recovery distance” denotes $\rho_X$, the distance between the dictionaries. Throughout the paper $\Delta_X$ describes separation within one dictionary. The curves provide numerical diagnostics. Their values cannot certify a bound or guarantee a sufficient sample size.
 
 For unit-gain dictionaries, define $\mathrm{SNR}=pm/\operatorname{tr}\Sigma_\epsilon$. For the same matched pair at $m=5$ and $s=0.1$, the settings $(p,\Sigma_\epsilon)=(0.15,0.5I)$ and $(0.30,I)$ both have $\mathrm{SNR}=0.75$, but their numerical scales $N_{0.45}$ are approximately $2.90\times10^{11}$ and $5.81\times10^{12}$, respectively. This is a pair-specific illustration that equal SNR does not imply equal statistical distinguishability. It does not isolate the effects of activation and covariance separately.
 
@@ -140,7 +145,11 @@ $$
 \log \chi^2(P_{s,0},P_{s,\eta})=a+\beta_\rho\log\rho_X+\beta_\Delta\log\Delta_X(D_{s,0})
 $$
 
-by least squares. The [16 fitted rows](../artifacts/canonical_paper_export/results/separation_fits.csv) include the reverse-direction fit and the exponents in the alternate coordinates $\log\eta$ and $\log s$. The verification routine reconstructs the pair geometry by exhaustive permutation matching and recomputes all six slopes per row.
+by least squares. Table 4 uses the reference powers 2 and $2(m-1)$ from Equation (47).
+The two-sided order bound allows scale-dependent factors, so it does not
+specify the regression coefficients on a finite grid. The regenerated CSV
+uses `rho_reference` and `delta_reference` in place of the old
+`rho_predicted` and `delta_predicted` headers. The [16 fitted rows](../artifacts/canonical_paper_export/results/separation_fits.csv) include the reverse-direction fit and the exponents in the alternate coordinates $\log\eta$ and $\log s$. The verification routine reconstructs the pair geometry by exhaustive permutation matching and recomputes all six slopes per row.
 
 ### Wide sweep
 

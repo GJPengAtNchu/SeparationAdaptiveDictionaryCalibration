@@ -13,8 +13,10 @@ The numerical code evaluates the population experiment. The formal development h
 | Finite box diagnostics | [tail_audit.py](../src/separation_adaptive_dictionary_calibration/tail_audit.py) | Gaussian tail calculation for the fixed-perturbation study |
 | Independent variation | [separation_study.py](../src/separation_adaptive_dictionary_calibration/separation_study.py) | Target-distance root solving, local and wide mesh grids and two-variable regressions |
 | Independent precision calculation | [separation_precision.py](../src/separation_adaptive_dictionary_calibration/separation_precision.py) | Six selected comparisons using 60 decimal digits |
-| Figures | [figures.py](../src/separation_adaptive_dictionary_calibration/figures.py), [separation_figures.py](../src/separation_adaptive_dictionary_calibration/separation_figures.py) | Plot input selection and rendering |
+| Figures 1 and 2 | [illustrations.py](../src/separation_adaptive_dictionary_calibration/illustrations.py) | Normalized branches at $m=3$ and the two dictionaries on each of the four paths |
+| Figures 3–5 | [figures.py](../src/separation_adaptive_dictionary_calibration/figures.py), [separation_figures.py](../src/separation_adaptive_dictionary_calibration/separation_figures.py) | Plot input selection and rendering |
 | Tables and recomputation | [reproduce.py](../scripts/reproduce.py) | Numerical panel generation, manuscript rounding and comparison to archived data |
+| Section 6.4 | [verify_article.py](../scripts/verify_article.py) | Bottleneck relabeling, both covariance inequalities, the Figure 5(a) ratios and archived precision bounds |
 | Independent checks | [fixed panel](../scripts/verify_tables.py), [controlled panel](../scripts/verify_separation.py), [tests](../tests/) | Row design, identities, regressions, tolerances and selected fresh quadratures |
 
 ## Choosing the grid

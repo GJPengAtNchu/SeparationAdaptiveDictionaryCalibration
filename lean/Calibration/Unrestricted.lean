@@ -89,7 +89,8 @@ theorem of_bank {c : ℝ} {t : Fin (Bank.count (k+1) n) → ℝ}
   intro N hn
   have hne : Nonempty {θ : Θ // 0 ≤ factorGap M.hm (M.D θ)} :=
     ⟨⟨Classical.arbitrary Θ,gap_nonneg M.hm _⟩⟩
-  have hp := ((hup (1/2) (by norm_num) (by norm_num) N hn).2 0 hne).1
+  obtain ⟨_,_,_,hlevels⟩ := hup N hn
+  have hp := ((hlevels (1/2) (by norm_num) (by norm_num)).2.2.2.2 0 hne).1
   rw [← point_reindex (sample M N) (inRange T) (onto M), ← at_zero k hn]
   refine le_trans hp (mul_le_mul_of_nonneg_right (le_max_right _ _) ?_)
   rw [at_zero k hn]

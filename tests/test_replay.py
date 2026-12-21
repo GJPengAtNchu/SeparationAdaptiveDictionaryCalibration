@@ -16,7 +16,7 @@ def test_replay_preserves_canonical_inputs(tmp_path):
     for name in ("configs", "src", "artifacts/canonical_paper_export"):
         shutil.copytree(REPO / name, root / name)
     (root / "scripts").mkdir()
-    for name in ("reproduce.py", "verify_tables.py", "verify_separation.py"):
+    for name in ("reproduce.py", "verify_tables.py", "verify_separation.py", "verify_article.py"):
         shutil.copy2(REPO / "scripts" / name, root / "scripts" / name)
 
     def digests():
@@ -32,7 +32,7 @@ def test_replay_preserves_canonical_inputs(tmp_path):
     )
     assert digests() == before
     output = root / "generated" / "replay"
-    for stem in ("population", "raw_scaling", "resolution", "separation_scaling"):
+    for stem in ("transition", "geometry", "population", "raw_scaling", "separation_scaling", "resolution"):
         assert (output / "figures" / (stem + ".png")).read_bytes().startswith(b"\x89PNG")
         assert (output / "figures" / (stem + ".pdf")).read_bytes().startswith(b"%PDF")
 
@@ -40,6 +40,10 @@ def test_replay_preserves_canonical_inputs(tmp_path):
         with (output / "tables" / (stem + ".csv")).open(encoding="utf8", newline="") as f:
             return list(csv.reader(f))[1:]
 
+    with (output / "tables" / "separation_slopes.csv").open(encoding="utf8") as stream:
+        assert next(csv.reader(stream)) == [
+            "m", "rho_reference", "rho_fitted", "delta_reference", "delta_fitted"
+        ]
     assert rows("population_slopes") == [
         ["2", "0.971", "1.419", "2.000", "2.000", "3.950"],
         ["3", "0.972", "1.418", "1.999", "3.000", "5.938"],

@@ -173,7 +173,7 @@ theorem activation_from_radial {c H δ w₀ b : ℝ} (hc : 0 < c) (hH : 0 < H)
       ∀ p p' η : ℝ, b ≤ 1-p → b ≤ 1-p' →
       μ.w = (1-p)^(k+1) → ν.w = (1-p')^(k+1) →
       0 ≤ η → Close μ ν K c η → |p - p'| ≤ C * η := by
-  obtain ⟨D, hD, h⟩ := uniform_moment_lift hc hH K (4*K-3)
+  obtain ⟨D, hD, h⟩ := uniform_moment_lift hc hH K (2*K-1)
   refine ⟨max 0 ((Cmin K H δ w₀ / b^k) * D), le_max_left _ _, ?_⟩
   intro μ ν hm hn p p' η hp hp' he he' hη hclose
   have hup := h μ ν (bounded_of_valid hm hd) (bounded_of_valid hn hd) η hη hclose

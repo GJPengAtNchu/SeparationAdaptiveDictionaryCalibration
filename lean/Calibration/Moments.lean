@@ -288,9 +288,9 @@ theorem isolated_minimum {μ ν : Law} {K : ℕ} {H δ w₀ η : ℝ}
 theorem lemma_min {μ ν : Law} {K : ℕ} {H δ w₀ η : ℝ}
     (hm : Valid μ K H δ w₀) (hn : Valid ν K H δ w₀)
     (hd : 0 < δ) (hw : 0 < w₀) (hη : 0 ≤ η)
-    (h : ∀ j : ℕ, 1 ≤ j → j ≤ 4*K - 3 → |μ.moment j - ν.moment j| ≤ η) :
+    (h : ∀ j : ℕ, 1 ≤ j → j ≤ 2*K - 1 → |μ.moment j - ν.moment j| ≤ η) :
     |μ.t - ν.t| + |μ.w - ν.w| ≤ Cmin K H δ w₀ * η := by
-  exact isolated_minimum hm hn hd hw hη fun j hj hk => h j hj (by omega)
+  exact isolated_minimum hm hn hd hw hη h
 
 /-! ## Pair-support interpolation
 
@@ -561,7 +561,7 @@ all-inactive masses. Here the source count is k+1. -/
 theorem activation_bound {μ ν : Law} {K k : ℕ} {H δ w₀ η p p' c : ℝ}
     (hm : Valid μ K H δ w₀) (hn : Valid ν K H δ w₀)
     (hd : 0 < δ) (hw : 0 < w₀) (hη : 0 ≤ η)
-    (h : ∀ j : ℕ, 1 ≤ j → j ≤ 4*K - 3 → |μ.moment j - ν.moment j| ≤ η)
+    (h : ∀ j : ℕ, 1 ≤ j → j ≤ 2*K - 1 → |μ.moment j - ν.moment j| ≤ η)
     (hc : 0 < c) (hp : c ≤ 1-p) (hp' : c ≤ 1-p')
     (he : μ.w = (1-p)^(k+1)) (he' : ν.w = (1-p')^(k+1)) :
     |p - p'| ≤ (Cmin K H δ w₀ / c^k) * η := by

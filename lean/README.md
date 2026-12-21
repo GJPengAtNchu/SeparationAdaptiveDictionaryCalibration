@@ -1,6 +1,6 @@
 # Lean 4 proofs
 
-The project formalizes the named mathematical results of *Separation-Adaptive Minimax Calibration of Bernoulli–Gaussian Dictionaries*. Start with [Paper.upper](Calibration/Paper.lean), [Full.sharp](Calibration/Full.lean) and [Corollary.sharpchi](Calibration/Corollary.lean). The [proof map](../docs/PROOF_MAP.md) records the precise scope, including the use of finite atomic laws for Lemmas 3.1 and 3.2.
+The project formalizes the named mathematical results of *Separation-Dependent Inverse Stability and Minimax Calibration of Bernoulli–Gaussian Dictionaries*. Start with [Paper.upper](Calibration/Paper.lean), [Full.sharp](Calibration/Full.lean) and [Corollary.sharpchi](Calibration/Corollary.lean). The [proof map](../docs/PROOF_MAP.md) records the precise scope, including the use of finite atomic laws for Lemmas 3.1 and 3.2.
 
 ## Check the project
 
@@ -22,6 +22,17 @@ lake env lean Audit.lean
 
 The [aggregate import](Calibration.lean) lists every module. The Python wrapper checks that list against the source tree before compiling. [Audit.lean](Audit.lean) traverses the proof dependencies of theorem declarations from the project, including private helpers. Only `propext`, `Classical.choice` and `Quot.sound` are allowed. The displayed count includes generated declarations and auxiliary results. It is not a count of the paper's named results or a percentage of the paper verified.
 
+## Quantifiers and estimates
+
+Read the [proof comparison](../docs/PROOF_COMPARISON.md) alongside the [paper map](../docs/PROOF_MAP.md).
+For a fixed sample size, [Bank.Holds](Calibration/Bank.lean) chooses the
+estimator before the confidence level. [Upper.mean_error](Calibration/Upper.lean)
+bounds the expected feature error by $\sqrt{2\log(2J)/N}$ for a nonempty bank.
+[Minimax.UniformRates](Calibration/Minimax.lean) spells out which constants
+may depend on the level. [Concrete.sharp_uniform](Calibration/Concrete.lean)
+instantiates this statement for each of the four calibration targets.
+The fixed-level theorems remain available for the sample-size conclusions.
+
 ## Inspect the statements
 
 After building, run the following command in this directory.
@@ -34,12 +45,18 @@ lake env lean Inspect.lean
 the comparison and limit definitions, and the axioms of selected proofs.
 [Audit.lean](Audit.lean) also fails if a required theorem disappears from the
 imported project. Its list includes the measured-bank inverse, the explicit grid embedding,
-the fixed-shift comparison, the sample-size ratio and the covariance equivalence.
+the fixed-shift comparison, the sample-size ratio, the covariance equivalence and fixed-sample certification.
 
 Inside an editor with Lean support, open the declarations below. Each name has prefix `Calibration.`. Inspect the definitions as well as the outer theorems.
 
 | Declaration | Reading guide |
 |---|---|
+| [Concrete.Class.model, Concrete.upper and Concrete.sharp](Calibration/Concrete.lean) | Product parameter class, independent coordinates, spectral noise construction and all four statistical targets |
+| [FiniteRatio.both and FiniteRatio.study_positive](Calibration/FiniteRatio.lean) | Common activation probability and noise covariance, with an exact bound on the factor distance |
+| [Empirical.recover](Calibration/Empirical.lean) | Mixed second moments of the original cosines from the distribution of their empirical means |
+| [BlindCovariance.dim_two and BlindCovariance.distinguish](Calibration/BlindCovariance.lean) | Uniqueness in dimension two and a counterexample for every larger dimension |
+| [Restricted.replace and Restricted.known](Calibration/Restricted.lean) | Measurable nonempty fallback and all four target ranges for known separation |
+| [Splitting.vibration, exact_split and near_split](Calibration/Splitting.lean) | Quadratic bounds for the sensor and exact-split paths and the near-split identity |
 | [Independent.Model](Calibration/Independent.lean) | Latent random variables, gains, activation probabilities, covariance operator and distributional hypotheses |
 | [Bank.Holds](Calibration/Bank.lean) | Meaning of the inverse estimate, feature-based decision, uniform coverage, expected losses and subclass risks |
 | [Paper.upper](Calibration/Paper.lean) | One explicit bank of the stated size for all four targets |
@@ -55,6 +72,7 @@ Inside an editor with Lean support, open the declarations below. Each name has p
 | [Measured.comparison](Calibration/Measured.lean) | Corollary 5.2 on the measured subset and the full experimental grid |
 | [Gain.ratio](Calibration/Gain.lean) | Section 7.1 for least sample sizes under either uniform complexity bound |
 | [Hankel.measured_iff](Calibration/Visibility.lean) | Identical population means at fixed dictionary and activation exactly when the covariance difference is orthogonal to the Hankel space |
+| [Certification.attained, measurable_certificate, false_certificate, fixed_sample](Calibration/Certification.lean) | Section 7.3, attained maximum, Borel decision and joint risk bound for a same-sample fit |
 | [Application.both](Calibration/Application.lean) | Additional full-grid and tensor comparison outside the paper |
 
 [Full.regular](Calibration/Full.lean) constructs the required analytic input.

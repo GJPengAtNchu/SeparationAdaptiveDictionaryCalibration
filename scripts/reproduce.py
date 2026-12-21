@@ -13,7 +13,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from separation_adaptive_dictionary_calibration import figures, separation_figures
+from separation_adaptive_dictionary_calibration import figures, illustrations, separation_figures
 from separation_adaptive_dictionary_calibration.model import C, table
 
 
@@ -76,9 +76,9 @@ def manuscript_tables(results: Path, dest: Path) -> None:
         separation.append(
             dict(
                 m=m,
-                rho_predicted=2,
+                rho_reference=2,
                 rho_fitted=fitted("separation_fits", "rho_exp", m),
-                delta_predicted=2 * (m - 1),
+                delta_reference=2 * (m - 1),
                 delta_fitted=fitted("separation_fits", "delta_exp", m),
             )
         )
@@ -148,22 +148,27 @@ def main() -> None:
         if output.is_symlink() or any(p.is_symlink() for p in output.rglob("*")):
             raise SystemExit("Use a regular generated/replay/ directory.")
         results = CANONICAL / "results"
+    from verify_article import verify as verify_article
     from verify_separation import verify as verify_controlled
     from verify_tables import verify as verify_fixed
 
     verify_fixed(results)
     verify_controlled(results)
+    verify_article(results)
     manuscript_tables(results, output / "tables")
     if args.recompute:
         compare_key_results(results)
-    # The two studies use independent font and legend settings.
+    # Reset style before each independent group of panels.
+    with mpl.rc_context():
+        mpl.rcdefaults()
+        illustrations.draw(results, output / "figures")
     with mpl.rc_context():
         mpl.rcdefaults()
         figures.make_plots(results, output / "figures")
     with mpl.rc_context():
         mpl.rcdefaults()
         separation_figures.draw(results, output / "figures")
-    print(f"Four PDF/PNG figure pairs and two slope tables written to {output}")
+    print(f"Five paper figures and one extra diagnostic (PDF/PNG) and two slope tables written to {output}")
 
 
 if __name__ == "__main__":

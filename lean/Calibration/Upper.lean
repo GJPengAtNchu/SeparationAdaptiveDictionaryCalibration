@@ -329,56 +329,98 @@ theorem honest [Nonempty J] {b : Θ → J → ℝ} {T : Θ → Y} {θ : Θ}
   exact fun _ hω => covers_of_close hω
 
 
-/-- A convenient finite constant for the expected sup error. The proof uses an
-exponential envelope at scale 1/√N, avoiding any asymptotic tail argument. -/
-def meanConstant (j : ℕ) : ℝ := j * (2 * Real.exp (1/2))
+/-- The optimized finite-family sub-Gaussian constant in Section 4. -/
+def meanConstant (j : ℕ) : ℝ := Real.sqrt (2 * Real.log (2 * (j : ℝ)))
 
-omit [IsProbabilityMeasure μ] in
-theorem mean_error {v : J → ℝ} {z : Ω → J → ℝ}
+/-- The tangent bound at b controls the absolute maximum by a sum of two
+exponentials per row. This does not require independence across rows. -/
+private theorem tangent_pair (x b : ℝ) :
+    |x| + 1 ≤ (Real.exp x + Real.exp (-x)) * Real.exp (-b) + b := by
+  rw [add_mul, ← Real.exp_add, ← Real.exp_add]
+  rcases le_total x 0 with hx | hx
+  · rw [abs_of_nonpos hx]
+    linarith [Real.add_one_le_exp (-x + -b), Real.exp_pos (x + -b)]
+  · rw [abs_of_nonneg hx]
+    linarith [Real.add_one_le_exp (x + -b), Real.exp_pos (-x + -b)]
+
+set_option maxHeartbeats 900000 in
+/-- Bound the expected sup norm by √(2 log(2J)/N). At t = √(2 log(2J)/N),
+the sum of the 2J exponentials normalized by exp(N t²) has mean at most one. -/
+theorem mean_error [Nonempty J] {v : J → ℝ} {z : Ω → J → ℝ}
     (hN : 0 < (N : ℝ)) (hz : Measurable z) (X : J → Fin N → Ω → ℝ)
     (he : ∀ ω j, v j - z ω j = (∑ i, X j i ω) / (N : ℝ))
     (hind : ∀ j, iIndepFun (X j) μ) (hmgf : ∀ j i, HasSubgaussianMGF (X j i) 1 μ) :
     Integrable (fun ω => dist v (z ω)) μ ∧
     (∫ ω, dist v (z ω) ∂μ) ≤ meanConstant (Fintype.card J) * (Real.sqrt N)⁻¹ := by
-  let t := (Real.sqrt N)⁻¹
+  let j := (Fintype.card J : ℝ)
+  have hj : 1 ≤ j := by unfold j; exact_mod_cast (Fintype.card_pos (α := J))
+  have hj' : 0 < j := by linarith
+  let b := 2 * Real.log (2 * j)
+  have hb : 0 < b := mul_pos (by norm_num) (Real.log_pos (by linarith))
+  let t := Real.sqrt b * (Real.sqrt N)⁻¹
   have ht : 0 < t := by unfold t; positivity
-  have ht2 : t^2 = (N : ℝ)⁻¹ := by unfold t; rw [inv_pow, Real.sq_sqrt hN.le]
-  let S := fun j ω => ∑ i, X j i ω
-  have hS (j : J) : HasSubgaussianMGF (S j) N μ := by
-    simpa [S] using HasSubgaussianMGF.sum_of_iIndepFun (hind j)
-      (s := Finset.univ) (c := fun _ => 1) (fun i _ => hmgf j i)
-  let f := fun j ω => Real.exp (t * S j ω) + Real.exp (-t * S j ω)
-  have hf (j : J) : Integrable (f j) μ :=
-    ((hS j).integrable_exp_mul t).add ((hS j).integrable_exp_mul (-t))
-  have hmean (j : J) : (∫ ω, f j ω ∂μ) ≤ 2 * Real.exp (1/2) := by
+  have ht2 : (N : ℝ)*t^2 = b := by
+    unfold t
+    rw [mul_pow, inv_pow, Real.sq_sqrt hb.le, Real.sq_sqrt hN.le]
+    field_simp
+  let S := fun i ω => ∑ r, X i r ω
+  have hS (i : J) : HasSubgaussianMGF (S i) N μ := by
+    simpa [S] using HasSubgaussianMGF.sum_of_iIndepFun (hind i)
+      (s := Finset.univ) (c := fun _ => 1) (fun r _ => hmgf i r)
+  let f := fun i ω => (Real.exp (t * S i ω) + Real.exp (-t * S i ω)) * Real.exp (-b)
+  have hf (i : J) : Integrable (f i) μ :=
+    (((hS i).integrable_exp_mul t).add ((hS i).integrable_exp_mul (-t))).mul_const _
+  have hmean (i : J) : (∫ ω, f i ω ∂μ) ≤ j⁻¹ := by
     dsimp only [f]
-    rw [integral_add ((hS j).integrable_exp_mul t) ((hS j).integrable_exp_mul (-t)), two_mul]
-    have hmul : (N : ℝ) * t^2 = 1 := by rw [ht2, mul_inv_cancel₀ hN.ne']
-    simpa [mgf, hmul] using add_le_add ((hS j).mgf_le t) ((hS j).mgf_le (-t))
-  have hp (ω : Ω) (j : J) : 0 ≤ f j ω := by unfold f; positivity
-  have he' (ω : Ω) : dist v (z ω) ≤ (∑ j, f j ω) * t := by
-    refine (dist_pi_le_iff (mul_nonneg (Finset.sum_nonneg (fun j _ => hp ω j)) ht.le)).mpr ?_
-    intro j
-    rw [Real.dist_eq, he, abs_div, abs_of_pos hN]
-    have haux : |t * S j ω| ≤ f j ω := by
-      unfold f
-      apply abs_le.mpr
-      constructor <;> linarith [Real.add_one_le_exp (t * S j ω), Real.add_one_le_exp (-t * S j ω),
-          Real.exp_pos (t * S j ω), Real.exp_pos (-t * S j ω)]
-    calc
-      _ = |t * S j ω| * t := by
-        rw [abs_mul, abs_of_pos ht, mul_right_comm, ← sq, ht2, div_eq_mul_inv, mul_comm]
-      _ ≤ _ := mul_le_mul_of_nonneg_right
-        (haux.trans (Finset.single_le_sum (fun i _ => hp ω i) (Finset.mem_univ j))) ht.le
-  have hi : Integrable (fun ω => (∑ j, f j ω) * t) μ :=
-    (integrable_finset_sum Finset.univ (fun j _ => hf j)).mul_const t
-  have hdist : Integrable (fun ω => dist v (z ω)) μ := by
-    apply hi.mono' (measurable_const.dist hz).aestronglyMeasurable
-    exact ae_of_all μ fun ω => by simpa only [Real.norm_eq_abs, abs_of_nonneg dist_nonneg] using he' ω
-  refine ⟨hdist,(integral_mono hdist hi he').trans ?_⟩
-  rw [integral_mul_const, integral_finset_sum _ (fun i _ => hf i)]
-  apply mul_le_mul_of_nonneg_right _ ht.le
-  exact (Finset.sum_le_sum (s := Finset.univ) (fun j _ => hmean j)).trans_eq (by simp [meanConstant])
+    rw [integral_mul_const, integral_add ((hS i).integrable_exp_mul t)
+      ((hS i).integrable_exp_mul (-t))]
+    have hm : (∫ ω, Real.exp (t * S i ω) ∂μ) + (∫ ω, Real.exp (-t * S i ω) ∂μ) ≤
+        2 * Real.exp (b/2) := by
+      rw [two_mul]
+      simpa [mgf, ht2] using add_le_add ((hS i).mgf_le t) ((hS i).mgf_le (-t))
+    refine (mul_le_mul_of_nonneg_right hm (Real.exp_pos _).le).trans_eq ?_
+    rw [mul_assoc, ← Real.exp_add, show b/2 + -b = -Real.log (2*j) by unfold b; ring,
+      Real.exp_neg, Real.exp_log (by positivity)]
+    field_simp
+  let g := fun ω => (∑ i, f i ω) + b - 1
+  have hg : Integrable g μ :=
+    ((integrable_finset_sum Finset.univ (fun i _ => hf i)).add (integrable_const b)).sub
+      (integrable_const 1)
+  have hnt := mul_pos hN ht
+  have hdom (ω : Ω) : dist v (z ω) ≤ g ω / (N*t) := by
+    have each (i : J) : |t * S i ω| ≤ g ω := by
+      have h := tangent_pair (t * S i ω) b
+      rw [← neg_mul] at h
+      have hsum : f i ω ≤ ∑ r, f r ω :=
+        Finset.single_le_sum (f := fun r => f r ω) (fun r _ => by unfold f; positivity)
+          (Finset.mem_univ i)
+      change |t * S i ω| + 1 ≤ f i ω + b at h
+      unfold g
+      linarith
+    have hg0 : 0 ≤ g ω := (abs_nonneg _).trans (each (Classical.arbitrary J))
+    apply (dist_pi_le_iff (div_nonneg hg0 hnt.le)).mpr
+    intro i
+    rw [Real.dist_eq, he, abs_div, abs_of_pos hN, le_div_iff₀ hnt,
+      ← mul_assoc, div_mul_cancel₀ _ hN.ne', mul_comm]
+    simpa only [abs_mul, abs_of_pos ht, S] using each i
+  have hd : Integrable (fun ω => dist v (z ω)) μ := by
+    apply (hg.div_const _).mono' (measurable_const.dist hz).aestronglyMeasurable
+    exact ae_of_all μ fun ω => by simpa only [Real.norm_eq_abs, abs_of_nonneg dist_nonneg] using hdom ω
+  refine ⟨hd,(integral_mono hd (hg.div_const _) hdom).trans ?_⟩
+  rw [integral_div, div_le_iff₀ hnt]
+  change (∫ ω, g ω ∂μ) ≤ t * (N*t)
+  rw [show t * (N*t) = b by rw [← ht2]; ring]
+  have hs := integrable_finset_sum Finset.univ (fun i _ => hf i)
+  unfold g
+  have hsb : Integrable (fun ω => (∑ i, f i ω) + b) μ := hs.add (integrable_const b)
+  rw [integral_sub hsb (integrable_const (1 : ℝ)),
+    integral_add hs (integrable_const b), integral_finset_sum _ (fun i _ => hf i),
+    integral_const, integral_const, measureReal_univ_eq_one, one_smul, one_smul]
+  have hsum : (∑ i, ∫ ω, f i ω ∂μ) ≤ 1 :=
+    (Finset.sum_le_sum (s := Finset.univ) (fun i _ => hmean i)).trans_eq (by
+      rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
+      exact mul_inv_cancel₀ hj'.ne')
+  linarith
 
 end Concentration
 

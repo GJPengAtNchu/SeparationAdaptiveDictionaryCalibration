@@ -58,28 +58,32 @@ variable {Θ Ω Y : Type*} [TopologicalSpace Θ] [MeasurableSpace Ω] [NeZero m]
 
 def gap (θ : Θ) := factorGap M.hm (M.D θ)
 
+/-- For each N, choose a single estimator before quantifying over confidence
+levels. Only the region and its expected-diameter constant depend on α. -/
 def Holds (c : ℝ) (t : Fin (count m n) → ℝ) (T : Θ → Y) : Prop :=
   letI : MeasurableSpace (Set.range T) := borel _
   let target := inRange T
   let j := Fintype.card (Index m (count m n))
   let b := bank M c t
   ∃ C : ℝ, 0 ≤ C ∧ Inverse b target (gap M) m C ∧
-    ∀ α : ℝ, 0 < α → α < 1 → ∀ N : ℕ, 0 < N →
-      let h := radius j N α
+    ∀ N : ℕ, 0 < N →
       let law := fun θ => Measure.pi (fun _ : Fin N => M.law θ)
       let z := empirical (N := N) (cosine (phase n (m:=m) c t))
-      let R := fun ω => region b target h (z ω)
-      (∃ est : (Index m (count m n) → ℝ) → Set.range T,
-        Measurable est ∧ Honest law target α R ∧
-        (∀ U : Set (Set.range T), IsOpen U → MeasurableSet {ω | (R ω ∩ U).Nonempty}) ∧
-        (∀ ω, Metric.diam (R ω) ≤ min (Metric.diam (Set.range target)) (C * (2*h)^(1/(m:ℝ)))) ∧
-        ∀ θ,
-          (∫ ω, dist (est (z ω)) (target θ) ∂law θ) ≤ pointConstant j C * rate m N (gap M θ) ∧
-          (∫ ω, Metric.diam (R ω) ∂law θ) ≤ diameterConstant j C α * rate m N (gap M θ)) ∧
-      ∀ Δ : ℝ, Nonempty {θ : Θ // Δ ≤ gap M θ} →
-        let sub := @Subtype.val Θ (fun θ => Δ ≤ gap M θ)
-        pointMinimax (law ∘ sub) (target ∘ sub) ≤ pointConstant j C * rate m N Δ ∧
-        diameterMinimax (law ∘ sub) (target ∘ sub) α ≤ diameterConstant j C α * rate m N Δ
+      ∃ est : (Index m (count m n) → ℝ) → Set.range T,
+        Measurable est ∧
+        (∀ θ, (∫ ω, dist (est (z ω)) (target θ) ∂law θ) ≤
+          pointConstant j C * rate m N (gap M θ)) ∧
+        ∀ α : ℝ, 0 < α → α < 1 →
+          let h := radius j N α
+          let R := fun ω => region b target h (z ω)
+          Honest law target α R ∧
+          (∀ U : Set (Set.range T), IsOpen U → MeasurableSet {ω | (R ω ∩ U).Nonempty}) ∧
+          (∀ ω, Metric.diam (R ω) ≤ min (Metric.diam (Set.range target)) (C * (2*h)^(1/(m:ℝ)))) ∧
+          (∀ θ, (∫ ω, Metric.diam (R ω) ∂law θ) ≤ diameterConstant j C α * rate m N (gap M θ)) ∧
+          ∀ Δ : ℝ, Nonempty {θ : Θ // Δ ≤ gap M θ} →
+            let sub := @Subtype.val Θ (fun θ => Δ ≤ gap M θ)
+            pointMinimax (law ∘ sub) (target ∘ sub) ≤ pointConstant j C * rate m N Δ ∧
+            diameterMinimax (law ∘ sub) (target ∘ sub) α ≤ diameterConstant j C α * rate m N Δ
 
 variable [Nonempty Θ] [CompactSpace Θ] [MeasurableSpace Θ] [BorelSpace Θ]
 
@@ -113,17 +117,24 @@ theorem for_target (hc : 0 < c) (ht : Function.Injective t)
       exact htr _ _ _ _ k hk' _ (mul_nonneg hC dist_nonneg)
         (fun j => hs θ v j k hk hk') i)
   refine ⟨K,hK,hi,?_⟩
-  intro α ha ha' N hN
+  intro N hN
   have hN' : 0 < (N : ℝ) := by exact_mod_cast hN
   have hT' := continuous_inRange T hT
   have hb := AnyRow.bank_continuous M hc t
   have hφ := AnyRow.phase_measurable n (m:=m) c t
-  constructor
-  · exact cosine_adaptive M.law _ hφ hm hN' hK ha ha' hb hT' hi
-  · intro Δ hne
-    letI : Nonempty {θ : Θ // Δ ≤ gap M θ} := hne
-    exact cosine_upper M.law _ hφ (@Subtype.val Θ (fun θ => Δ ≤ gap M θ))
-      (fun θ => θ.property) hm hN' hK ha ha' hb hT' hi
+  -- The net estimator and its risk bound do not use a confidence radius.
+  -- Extract them once at a fixed level, then take only region conclusions
+  -- from the theorem at each requested level.
+  obtain ⟨est,hest,_,_,_,hpnt⟩ :=
+    cosine_adaptive M.law _ hφ hm hN' hK (α := 1/2) (by norm_num) (by norm_num) hb hT' hi
+  refine ⟨est,hest,fun θ => (hpnt θ).1,?_⟩
+  intro α ha ha'
+  obtain ⟨_,_,hh,hu,hd,hr⟩ := cosine_adaptive M.law _ hφ hm hN' hK ha ha' hb hT' hi
+  refine ⟨hh,hu,hd,fun θ => (hr θ).2,?_⟩
+  intro Δ hne
+  letI : Nonempty {θ : Θ // Δ ≤ gap M θ} := hne
+  exact cosine_upper M.law _ hφ (@Subtype.val Θ (fun θ => Δ ≤ gap M θ))
+    (fun θ => θ.property) hm hN' hK ha ha' hb hT' hi
 
 /-- Both theorems, parts (i) and (ii), plus the minimax upper bounds.
 The measured bank of the paper works with the same

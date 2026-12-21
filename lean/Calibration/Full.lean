@@ -134,6 +134,18 @@ theorem regular (M : Model Θ Ω (k+1) n)
 
 variable [Nonempty Θ] [CompactSpace Θ] [MeasurableSpace Θ] [BorelSpace Θ]
 
+/-- Theorem 2.2(iii) for the four full-sample risks. Each target has a
+single pair of cutoffs and point-risk constants valid for every level. -/
+theorem sharp_uniform (M : Model Θ Ω (k+1) n) (hfull : Unrestricted M)
+    (hnoise : PositiveNoise M) :
+    let e := M.experiment zero_lt_one (positive_nodes _).1
+    Guarantees.UniformSharp e (fun θ => factorMultiset (M.D θ)) ∧
+    Guarantees.UniformSharp e (fun θ => rayMultiset (M.D θ)) ∧
+    Guarantees.UniformSharp e (fun θ => factorSet (M.D θ)) ∧
+    Guarantees.UniformSharp e (fun θ => raySet (M.D θ)) :=
+  Guarantees.uniform_all_four (M.experiment zero_lt_one (positive_nodes _).1)
+    M.hg _ (positive_nodes _).1 (regular M hfull hnoise _)
+
 /-- Theorems 2.1(iii), 2.2(iii), Corollary 5.1 and the uniform sample
 complexities on the full BG class. Alpha is fixed strictly between zero
 and one half. The upper theorem Paper.upper requires neither premise. -/
