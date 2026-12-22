@@ -178,5 +178,5 @@ quadratures and fitted slopes separately.
 
 ## Citation and reuse
 
-Please cite *Separation-Dependent Inverse Stability and Minimax Calibration of Bernoulli–Gaussian Dictionaries*
+Please cite [*Separation-Dependent Inverse Stability and Minimax Calibration of Bernoulli–Gaussian Dictionaries*](https://arxiv.org/abs/2612.26997)
 when using the results. No software license has been granted in this snapshot.
