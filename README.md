@@ -1,57 +1,70 @@
 # Separation-Dependent Inverse Stability and Minimax Calibration of Bernoulli–Gaussian Dictionaries
 
-This repository accompanies the paper of the same title. It contains the
-numerical studies in Section 6, the underlying data for the figures and
-tables, and [Lean 4 proofs](lean/README.md) corresponding to the paper's
-two theorems, four lemmas and two corollaries. The
-[proof comparison](docs/PROOF_COMPARISON.md) explains how the arguments
-differ and which constants can be chosen independently of the confidence level.
+This repository contains the code and data for the numerical studies in Section 6
+and the [Lean 4 formalization](lean/README.md) of all nine named results in the paper.
+The [proof map](docs/PROOF_MAP.md) links the three theorems, four lemmas and two
+corollaries to their statements and hypotheses in Lean. The
+[proof comparison](docs/PROOF_COMPARISON.md) explains where the arguments differ.
 
-| Result | Lean entry point |
-|---|---|
-| Product model with possibly singular Gaussian noise | [Concrete.upper and Concrete.sharp](lean/Calibration/Concrete.lean) |
-| Vibration example and symmetric splitting | [Splitting](lean/Calibration/Splitting.lean) |
-| Nonempty regions and known separation | [Restricted.replace and Restricted.known](lean/Calibration/Restricted.lean) |
-| Finite Pearson divergence in both directions | [FiniteRatio.both and FiniteRatio.study](lean/Calibration/FiniteRatio.lean) |
-| Covariance recovery in dimension two and empirical laws in higher dimensions | [BlindCovariance](lean/Calibration/BlindCovariance.lean) |
-| Finite-feature inverse estimates and adaptive inference | [Paper.upper](lean/Calibration/Paper.lean) |
-| One estimator for all confidence levels and the logarithmic expected feature bound | [Bank.Holds](lean/Calibration/Bank.lean) and [Upper.mean_error](lean/Calibration/Upper.lean) |
-| Common separation and sample cutoffs for every confidence level above one half | [Concrete.sharp_uniform](lean/Calibration/Concrete.lean) |
-| Minimax rates and sample complexity | [Full.sharp](lean/Calibration/Full.lean) |
-| Unrestricted point risk and confidence diameter | [Unrestricted.upper and Unrestricted.sharp](lean/Calibration/Unrestricted.lean) |
-| Interpolation from measured directions | [Curve.transfer](lean/Calibration/Curve.lean) and [Bank.transport](lean/Calibration/Bank.lean) |
-| Divergence orders and the common positive limit | [Corollary.sharpchi](lean/Calibration/Corollary.lean) |
-| Matched paths on the measured subset and the full grid | [Measured.comparison](lean/Calibration/Measured.lean) |
-| Ratio of least sample sizes | [Gain.ratio](lean/Calibration/Gain.lean) |
-| Fixed-sample certification of a fitted target | [Certification.fixed_sample](lean/Calibration/Certification.lean) |
-| Noise covariance at fixed dictionary and activation | [Hankel.measured_iff](lean/Calibration/Visibility.lean) |
+## Main results
 
-The [proof map](docs/PROOF_MAP.md) gives the assumptions, alternative proof
-arguments and correspondence with the manuscript.
+The observations are independent mixtures of $m$ Bernoulli–Gaussian sources in
+$\mathbb R^n$ with an unknown common activation probability and unknown Gaussian
+noise covariance. The dimensions are fixed and known. The parameter class is
+compact and the column gains are bounded away from zero.
 
-## What separation buys
+**How accurately can nearly coincident responses be recovered?** Each dictionary
+column $d_j$ contributes a factor $X_j=d_jd_j^\top$. The multiset of factors
+represents the dictionary up to column signs and permutations. A fixed bank of
+cosine means identifies this multiset and the activation probability even when
+columns coincide. The uniform inverse exponent $1/m$ gives a worst-case error
+upper bound of order $N^{-1/(2m)}$ on the unrestricted class.
 
-We observe independent noisy mixtures of a fixed number of sources with a
-common unknown activation probability. Column permutations and sign flips
-leave the law unchanged. The natural recovery target is therefore the multiset
-of factors $X_j=d_jd_j^\top$. Two distances play different roles.
-
-- $\Delta_X(D)$ is the smallest distance between two factors **within** a dictionary.
-- $\rho_X$ measures the largest matched factor error **between** two dictionaries,
-  minimized over permutations.
-
-For sufficiently small class thresholds $\Delta$ and large sample sizes $N$,
-the paper obtains the following minimax scale on $\Delta_X(D)\geq\Delta$.
+**How much can separation save?** Write $\Delta_X(D)$ for the minimum Frobenius
+distance between two factors within $D$. On classes with $\Delta_X(D)\geq\Delta$,
+the minimax error and the sample size needed for a target error $\tau$ scale as
 
 $$
-r_N(\Delta)=\frac{N^{-1/2}}{\max\{\Delta,N^{-1/(2m)}\}^{m-1}}.
+r_N(\Delta)=\frac{N^{-1/2}}{\max\{\Delta,N^{-1/(2m)}\}^{m-1}},
+\qquad
+N_{\star,T}(\tau,\Delta)\asymp
+\tau^{-2}\max\{\Delta,\tau\}^{-2(m-1)}.
 $$
 
-This applies to expected estimation error and to expected honest confidence
-diameter at a fixed confidence level above one half. Matching lower bounds
-require an admissible positive definite noise covariance. The finite-feature
-procedures adapt to unknown separation. Their construction establishes
-attainability without a computational efficiency guarantee.
+These minimax comparisons hold for sufficiently small $\Delta\geq0$, large $N$ and
+small $\tau>0$ when the covariance class contains a positive definite matrix.
+For three sources, doubling $\Delta$ above $\tau$ divides the sample-size
+scale by 16. The ratio of the actual integer sample sizes is determined
+only up to multiplicative constants.
+
+**Does the procedure need to know the separation?** No. The same minimum-distance
+estimator attains the full-sample minimax rate without knowing $\Delta$.
+Inverting a confidence band gives uniform coverage for every $N\geq1$, even
+under singular noise. At any fixed confidence level in $(1/2,1)$ the minimax
+expected diameter and its sample-size requirement have the same orders as
+for estimation under the positive definite covariance assumption. These results
+cover factor and ray multisets and their corresponding sets.
+
+## Paper results and Lean proofs
+
+Lean names below omit the prefix `Calibration.`. The first two theorems share
+a proof entry point. Unfold `Bank.Holds` to see the individual guarantees.
+
+| Paper | Statement | Lean entry points |
+|---|---|---|
+| Theorem 2.1 | Uniform and separation-dependent inverse stability | [Concrete.upper](lean/Calibration/Concrete.lean#L211), [Bank.all_four](lean/Calibration/Bank.lean#L142) |
+| Theorem 2.2 | Adaptive estimation and honest confidence regions | [Concrete.upper](lean/Calibration/Concrete.lean#L211), [Bank.Holds](lean/Calibration/Bank.lean#L63) |
+| Theorem 2.3 | Sharp minimax rates for dictionary calibration | [Concrete.sharp_uniform](lean/Calibration/Concrete.lean#L225), [Minimax.UniformRates](lean/Calibration/Minimax.lean#L42) |
+| Corollary 2.4 | Separation-dependent sample complexity | [Concrete.sharp](lean/Calibration/Concrete.lean#L236), [Complexity.Both](lean/Calibration/Complexity.lean#L28) |
+| Lemma 3.1 | Interpolation on two supports | [Intervals.pair_support](lean/Calibration/Intervals.lean#L57) |
+| Lemma 3.2 | Stability of an isolated minimum | [Moments.lemma_min](lean/Calibration/Moments.lean#L288) |
+| Lemma 3.3 | Inversion of positive power sums | [Matching.power_inverse](lean/Calibration/Matching.lean#L918) |
+| Lemma 3.4 | One-sided stability of separated factor matching | [Matching.separated_inverse](lean/Calibration/Matching.lean#L931) |
+| Corollary 5.1 | Sharp divergence order along moment-matched paths | [Corollary.sharpchi](lean/Calibration/Corollary.lean#L124), [Measured.witness](lean/Calibration/Measured.lean#L35) |
+
+The [proof map](docs/PROOF_MAP.md#discussion-and-certification) also covers the
+sensor example, the limits of covariance identification and the fixed-sample
+certificate for a fit computed from the same recordings.
 
 ## Which frequencies are used?
 
@@ -151,8 +164,8 @@ inside `lean/` after the build to display the encoded statements and
 the dependencies of the main proofs. The [root certificates](lean/Calibration/Examples.lean)
 cover the four fixed shifts. The [certification lemma](lean/Calibration/Certification.lean) controls the
 probability of issuing an incorrect certificate at a fixed sample size.
-It allows a fit computed from the same observations. Computing a tight bound
-on the worst compatible error remains open. Python checks the numerical
+The fit can use the same observations. Applying the bound in Section 7.4
+requires a feasible fit and an upper bound on the inverse stability constant. Python checks the numerical
 quadratures and fitted slopes separately.
 
 ## Reproducibility guide

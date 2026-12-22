@@ -68,7 +68,7 @@ For the moment-matched paths, the unperturbed and perturbed polynomial roots are
 
 Implementation lives in [`src/model.py`](../src/separation_adaptive_dictionary_calibration/model.py), [`src/population.py`](../src/separation_adaptive_dictionary_calibration/population.py). Recorded results are in [`results/roots.csv`](../artifacts/canonical_paper_export/results/roots.csv), [`results/population.csv`](../artifacts/canonical_paper_export/results/population.csv), [`results/population_fits.csv`](../artifacts/canonical_paper_export/results/population_fits.csv).
 
-## Component comparison for Section 6.4
+## Component comparison for Section 6.5
 
 The [article checks](../scripts/verify_article.py) reconstruct the 112 fixed-perturbation pairs and all 297 fixed-distance pairs. The verifier enumerates permutations, relabels the second dictionary by an optimal bottleneck assignment and constructs both covariances for every shared activation pattern. The resulting 6,288 matched pairs satisfy $2C'_A-C_A\succ0$ and $2C_A-C'_A\succ0$ numerically. The largest $m\rho_X$ values in the two studies are 0.299390 and 0.0748685, respectively. The smallest noise eigenvalue among the four settings is 0.30. This checks the inputs to the paper's integrability argument. It supplies no bound on quadrature error.
 
@@ -145,7 +145,7 @@ $$
 \log \chi^2(P_{s,0},P_{s,\eta})=a+\beta_\rho\log\rho_X+\beta_\Delta\log\Delta_X(D_{s,0})
 $$
 
-by least squares. Table 4 uses the reference powers 2 and $2(m-1)$ from Equation (47).
+by least squares. Table 4 uses the reference powers 2 and $2(m-1)$ from the joint information bound (`eq:sep-information`) in Section 5.5.
 The two-sided order bound allows scale-dependent factors, so it does not
 specify the regression coefficients on a finite grid. The regenerated CSV
 uses `rho_reference` and `delta_reference` in place of the old

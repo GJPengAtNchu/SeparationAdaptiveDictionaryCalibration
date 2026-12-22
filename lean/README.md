@@ -1,6 +1,6 @@
 # Lean 4 proofs
 
-The project formalizes the named mathematical results of *Separation-Dependent Inverse Stability and Minimax Calibration of Bernoulli–Gaussian Dictionaries*. Start with [Paper.upper](Calibration/Paper.lean), [Full.sharp](Calibration/Full.lean) and [Corollary.sharpchi](Calibration/Corollary.lean). The [proof map](../docs/PROOF_MAP.md) records the precise scope, including the use of finite atomic laws for Lemmas 3.1 and 3.2.
+The project formalizes the named mathematical results of *Separation-Dependent Inverse Stability and Minimax Calibration of Bernoulli–Gaussian Dictionaries*. For Theorems 2.1–2.3 and Corollary 2.4, start with [Concrete.upper, Concrete.sharp_uniform and Concrete.sharp](Calibration/Concrete.lean). For Corollary 5.1, use [Corollary.sharpchi](Calibration/Corollary.lean) with [Measured.witness](Calibration/Measured.lean). The [proof map](../docs/PROOF_MAP.md) records the precise scope, including the use of finite atomic laws for Lemmas 3.1 and 3.2.
 
 ## Check the project
 
@@ -69,10 +69,10 @@ Inside an editor with Lean support, open the declarations below. Each name has p
 | [Divergence.Sharp and Joint](Calibration/Divergence.lean) | Inequalities in the original observation space, including absolute continuity and square integrability |
 | [Corollary.Fixed](Calibration/FixedShift.lean) | Common strictly positive finite limit of the two normalized Pearson divergences |
 | [Curve.transfer](Calibration/Curve.lean) | Interpolation of scaled projected sums from $4m(n-1)+1$ distinct nodes |
-| [Measured.comparison](Calibration/Measured.lean) | Corollary 5.2 on the measured subset and the full experimental grid |
-| [Gain.ratio](Calibration/Gain.lean) | Section 7.1 for least sample sizes under either uniform complexity bound |
+| [Measured.comparison](Calibration/Measured.lean) | The experimental shifts in Corollary 5.1 on the measured subset and the full experimental grid |
+| [Gain.ratio](Calibration/Gain.lean) | Section 7.1, zero versus one threshold. Divide the uniform bounds in Corollary 2.4 for two arbitrary thresholds. |
 | [Hankel.measured_iff](Calibration/Visibility.lean) | Identical population means at fixed dictionary and activation exactly when the covariance difference is orthogonal to the Hankel space |
-| [Certification.attained, measurable_certificate, false_certificate, fixed_sample](Calibration/Certification.lean) | Section 7.3, attained maximum, Borel decision and joint risk bound for a same-sample fit |
+| [Certification.attained, measurable_certificate, false_certificate, fixed_sample](Calibration/Certification.lean) | Section 7.4, attained maximum, Borel decision and joint risk bound for a same-sample fit |
 | [Application.both](Calibration/Application.lean) | Additional full-grid and tensor comparison outside the paper |
 
 [Full.regular](Calibration/Full.lean) constructs the required analytic input.

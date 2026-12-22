@@ -25,10 +25,11 @@ for the study noise forms and common nuisance parameters. The script evaluates
 the margin on floating-point inputs. No interval enclosure of the computed
 roots or quadrature error is inferred from this theorem.
 The number $0.405/\chi^2$ is a necessary threshold for a pair.
-The class-wide comparison of least sample sizes is proved separately in
-[Gain.ratio](../lean/Calibration/Gain.lean).
+For class-wide sample sizes, [Gain.ratio](../lean/Calibration/Gain.lean) compares
+zero separation with a given threshold. The two-threshold comparison follows
+by dividing the uniform bounds in Corollary 2.4.
 
-For Section 7.3 the [Lean proof](../lean/Calibration/Certification.lean) handles
+For Section 7.4 the [Lean proof](../lean/Calibration/Certification.lean) handles
 a fixed sample size. It bounds the joint probability of certification and error
 above tolerance. Conditional accuracy among certified fits and guarantees
 under repeated looks would need additional arguments.

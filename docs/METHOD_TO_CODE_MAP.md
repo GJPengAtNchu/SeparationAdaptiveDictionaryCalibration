@@ -16,7 +16,7 @@ The numerical code evaluates the population experiment. The formal development h
 | Figures 1 and 2 | [illustrations.py](../src/separation_adaptive_dictionary_calibration/illustrations.py) | Normalized branches at $m=3$ and the two dictionaries on each of the four paths |
 | Figures 3–5 | [figures.py](../src/separation_adaptive_dictionary_calibration/figures.py), [separation_figures.py](../src/separation_adaptive_dictionary_calibration/separation_figures.py) | Plot input selection and rendering |
 | Tables and recomputation | [reproduce.py](../scripts/reproduce.py) | Numerical panel generation, manuscript rounding and comparison to archived data |
-| Section 6.4 | [verify_article.py](../scripts/verify_article.py) | Bottleneck relabeling, both covariance inequalities, the Figure 5(a) ratios and archived precision bounds |
+| Sections 6.4–6.5 | [verify_article.py](../scripts/verify_article.py) | Bottleneck relabeling, both covariance inequalities, the Figure 5(a) ratios and archived precision bounds |
 | Independent checks | [fixed panel](../scripts/verify_tables.py), [controlled panel](../scripts/verify_separation.py), [tests](../tests/) | Row design, identities, regressions, tolerances and selected fresh quadratures |
 
 ## Choosing the grid
