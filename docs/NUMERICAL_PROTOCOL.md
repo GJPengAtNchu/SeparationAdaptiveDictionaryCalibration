@@ -68,9 +68,20 @@ For the moment-matched paths, the unperturbed and perturbed polynomial roots are
 
 Implementation lives in [`src/model.py`](../src/separation_adaptive_dictionary_calibration/model.py), [`src/population.py`](../src/separation_adaptive_dictionary_calibration/population.py). Recorded results are in [`results/roots.csv`](../artifacts/canonical_paper_export/results/roots.csv), [`results/population.csv`](../artifacts/canonical_paper_export/results/population.csv), [`results/population_fits.csv`](../artifacts/canonical_paper_export/results/population_fits.csv).
 
-## Component comparison for Section 6.5
+## Pearson divergence checks
 
-The [article checks](../scripts/verify_article.py) reconstruct the 112 fixed-perturbation pairs and all 297 fixed-distance pairs. The verifier enumerates permutations, relabels the second dictionary by an optimal bottleneck assignment and constructs both covariances for every shared activation pattern. The resulting 6,288 matched pairs satisfy $2C'_A-C_A\succ0$ and $2C_A-C'_A\succ0$ numerically. The largest $m\rho_X$ values in the two studies are 0.299390 and 0.0748685, respectively. The smallest noise eigenvalue among the four settings is 0.30. This checks the inputs to the paper's integrability argument. It supplies no bound on quadrature error.
+The [article checks](../scripts/verify_article.py) reconstruct the 112 fixed-perturbation pairs and all 297 fixed-distance pairs. The verifier enumerates permutations, relabels the second dictionary by an optimal bottleneck assignment and constructs both covariances for every shared activation pattern. The resulting 6,288 matched pairs satisfy $2C'_A-C_A\succ0$ and $2C_A-C'_A\succ0$ numerically. The largest $m\rho_X$ values in the two studies are 0.299390 and 0.0748685, respectively. The smallest noise eigenvalue among the four settings is 0.30.
+
+For each activation pattern $A$, the optimal relabeling preserves the mixture law and gives
+
+$$
+\|C_A-C'_A\|_{\mathrm{op}}\leq \|C_A-C'_A\|_F
+\leq m\rho_X<0.30\leq\lambda_{\min}(\Sigma_\epsilon).
+$$
+
+Since $C'_A\succeq\Sigma_\epsilon$, we have $C_A\prec 2C'_A$, or equivalently $2C_A^{-1}-(C'_A)^{-1}\succ0$. Thus the Gaussian component densities satisfy $\int \phi_A^2/\phi'_A<\infty$. Cauchy–Schwarz with the common mixture weights gives the same conclusion for the mixtures. Interchanging the two dictionaries proves finiteness in the reverse direction.
+
+The footnote in Section 6.2 summarizes the [fixed-perturbation checks](#raw-law-quadrature) and the [fixed-distance checks](#mesh-and-arithmetic-checks). Relative differences in the computed Pearson divergences were below $10^{-6}$ under grid refinement and below $10^{-8}$ in selected comparisons with 60-digit arithmetic on the same grid. These comparisons assess numerical stability without bounding the quadrature error.
 
 ## Raw-law quadrature
 
